@@ -54,3 +54,20 @@ export const NATIONALITIES = [
 ];
 
 export const GUARDIAN_RELATIONSHIPS = ["Mother", "Father", "Grandparent", "Guardian", "Other"];
+
+/* Self-service account deletion (required by both app stores). Returns the dataset without the
+   user and without dangling references, or { error } when the account can't be removed.
+   The school's only Manager can't delete themselves — that would orphan the school. */
+export function removeAccount(data, userId) {
+  const user = data.users.find((u) => u.id === userId);
+  if (!user) return { error: "notFound" };
+  if (user.role === "manager" && data.users.filter((u) => u.role === "manager").length < 2) return { error: "lastManager" };
+  return {
+    data: {
+      ...data,
+      users: data.users.filter((u) => u.id !== userId),
+      classes: data.classes.map((c) => (c.homeroomTeacherId === userId ? { ...c, homeroomTeacherId: "" } : c)),
+      students: data.students.map((s) => ({ ...s, parentIds: (s.parentIds || []).filter((pid) => pid !== userId) })),
+    },
+  };
+}

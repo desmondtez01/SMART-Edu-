@@ -25,6 +25,7 @@ import { useSession } from "./hooks/useSession";
 import { LangContext, makeT } from "./i18n/LangContext";
 import { LANGUAGES } from "./i18n/languages";
 import { setDateLocale } from "./lib/dates";
+import { isNativeApp } from "./platform/native";
 import { isMember } from "./services/authService";
 import { TenantProvider } from "./tenancy/TenantContext";
 import { TenantView } from "./tenancy/TenantView";
@@ -38,7 +39,8 @@ const initialSchoolFromUrl = () => {
 };
 
 /* The operator console lives at /#/operator — a separate entry that is not linked from the school login. */
-const isOperatorHash = (hash) => /^#\/operator\/?$/.test(hash);
+/* Never available inside the store apps. */
+const isOperatorHash = (hash) => !isNativeApp() && /^#\/operator\/?$/.test(hash);
 
 function useOperatorRoute() {
   const [on, setOn] = useState(() => isOperatorHash(window.location.hash));
@@ -164,7 +166,7 @@ export default function App() {
               <NavTabs role={currentUser.role} tab={tab} setTab={setTab} unread={unread} approvals={pendingApprovals} />
               <MessageAlert data={data} user={currentUser} onOpen={() => setTab("messages")} active={tab === "messages"} />
               <main className="sm-main">
-                <TabRouter tab={tab} setTab={setTab} data={data} persist={auditedPersist} user={currentUser} />
+                <TabRouter tab={tab} setTab={setTab} data={data} persist={auditedPersist} user={currentUser} onSignOut={endSession} />
               </main>
             </Shell>
           </DeleteGuardProvider>

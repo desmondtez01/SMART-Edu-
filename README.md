@@ -53,6 +53,8 @@ Demo schools share these logins: `priya.nair`/`admin123` (admin), `grace.okoro`/
   - *Audit trail* — every operator action (never the passwords).
 - **Gates:** `SKY-IP-005` / `SKY-MK-006` as admin show the renewal screen; "Activate plan" is a demo checkout.
 
+**Launching on the web / App Store / Google Play: see [`STORE_LAUNCH.md`](STORE_LAUNCH.md)** (Capacitor setup, Supabase schema + RLS, store checklist, and what is still to do).
+
 **Server-side requirements are in [`LOCAL_AUTH_NOTES.md`](LOCAL_AUTH_NOTES.md)** — everything here is client-side
 and is not a security boundary yet.
 

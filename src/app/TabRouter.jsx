@@ -49,7 +49,7 @@ export function TabRouter(props) {
   );
 }
 
-function TabRoute({ tab, setTab, data, persist, user }) {
+function TabRoute({ tab, setTab, data, persist, user, onSignOut }) {
   const { hasFeature } = useTenant();
   const isHead = user.role === "admin" || user.role === "manager";
   if (tab === "subscription" && isHead) return <SubscriptionPage />;
@@ -61,7 +61,7 @@ function TabRoute({ tab, setTab, data, persist, user }) {
     return <ManagerApprovals data={data} persist={persist} user={user} />;
   }
   if (tab === "profile") {
-    return <ProfilePage user={user} data={data} persist={persist} onBack={() => setTab("overview")} />;
+    return <ProfilePage user={user} data={data} persist={persist} onBack={() => setTab("overview")} onAccountDeleted={onSignOut} />;
   }
   if (tab === "log") {
     return <ManagerLog data={data} user={user} />;

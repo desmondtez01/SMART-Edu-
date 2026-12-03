@@ -3,6 +3,9 @@ import "./styles/theme.css";
 import "./styles/tenancy.css";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { bootstrapNative } from "./platform/bootstrap";
+
+bootstrapNative();
 
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
