@@ -1,9 +1,11 @@
 import { useEffect } from "react";
+import { useTenant } from "../../tenancy/TenantContext";
 import { FileText, School, X } from "lucide-react";
 import { ASSESSMENT_TYPES } from "../../config/academics";
 import { gradeLetter } from "../../domain/assessments";
 
 export function ReportCard({ data, student, term, rows, onClose }) {
+  const { schoolName } = useTenant();
   const cls = data.classes.find((c) => student.classIds.includes(c.id));
   const guardians = student.parentIds
     .map((pid) => data.users.find((u) => u.id === pid)?.name)
@@ -34,7 +36,7 @@ export function ReportCard({ data, student, term, rows, onClose }) {
         <div className="sm-report">
           <header className="sm-report-head">
             <div className="sm-report-crest"><School size={26} strokeWidth={1.5} /></div>
-            <h1>Greenford School</h1>
+            <h1>{schoolName}</h1>
             <div className="sm-report-sub">Student Report Card</div>
           </header>
 
@@ -93,6 +95,7 @@ export function ReportCard({ data, student, term, rows, onClose }) {
             This report reflects assessment results recorded for {term} as of the issue date.
             Grades: A (80+), B (70–79), C (60–69), D (50–59), E (40–49), F (below 40).
           </p>
+          <p className="sm-report-note sm-report-brand">Issued via SKYschool · {schoolName}</p>
         </div>
       </div>
     </div>

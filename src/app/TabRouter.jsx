@@ -1,5 +1,8 @@
 import { Suspense, lazy } from "react";
 import { LoadingScreen } from "../components/layout/ScreenStates";
+import { UpgradePrompt } from "../features/subscription/UpgradePrompt";
+import { FEATURE_BY_TAB } from "../tenancy/plans";
+import { useTenant } from "../tenancy/TenantContext";
 
 /* Each portal is its own chunk, so a parent never downloads the admin or manager
    code (and vice versa). Shared tabs are loaded on first visit. */
@@ -15,6 +18,7 @@ const ProfilePage = lazyNamed(() => import("../features/profile/ProfilePage"), "
 const MessagesTab = lazyNamed(() => import("../features/messages/MessagesTab"), "MessagesTab");
 const BillingTab = lazyNamed(() => import("../features/billing/BillingTab"), "BillingTab");
 const ActivitiesTab = lazyNamed(() => import("../features/activities/ActivitiesTab"), "ActivitiesTab");
+const SubscriptionPage = lazyNamed(() => import("../features/subscription/SubscriptionPage"), "SubscriptionPage");
 const TimetableTab = lazyNamed(() => import("../features/timetable/TimetableTab"), "TimetableTab");
 
 /* Tabs whose screen is shared across roles (each handles role differences itself). */
@@ -42,6 +46,13 @@ export function TabRouter(props) {
 }
 
 function TabRoute({ tab, setTab, data, persist, user }) {
+  const { hasFeature } = useTenant();
+  const isHead = user.role === "admin" || user.role === "manager";
+  if (tab === "subscription" && isHead) return <SubscriptionPage />;
+  const feature = FEATURE_BY_TAB[tab];
+  if (feature && !hasFeature(feature)) {
+    return <UpgradePrompt feature={feature} user={user} onOpenSubscription={() => setTab("subscription")} />;
+  }
   if (tab === "approvals" && user.role === "manager") {
     return <ManagerApprovals data={data} persist={persist} user={user} />;
   }

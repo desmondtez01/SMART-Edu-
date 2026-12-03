@@ -8,8 +8,10 @@ import { AdminStudentDetail } from "../AdminStudentDetail";
 import { ChangeRequestModal } from "../ChangeRequestModal";
 import { todayISO } from "../../../lib/dates";
 import { uid } from "../../../lib/ids";
+import { useTenant } from "../../../tenancy/TenantContext";
 
 export function AdminStudentsTab({ data, persist, user }) {
+  const { checkSeat } = useTenant();
   const [showAddStudent, setShowAddStudent] = useState(false);
 
   const [studentForm, setStudentForm] = useState(BLANK_STUDENT_FORM);
@@ -30,6 +32,8 @@ export function AdminStudentsTab({ data, persist, user }) {
 
   const createStudent = async () => {
     setStudentFormError("");
+    const seat = checkSeat("student");
+    if (!seat.ok) { setStudentFormError(seat.message); return; }
     const f = studentForm;
     if (!f.firstName.trim() || !f.lastName.trim()) {
       setStudentFormError("First and last name are required.");

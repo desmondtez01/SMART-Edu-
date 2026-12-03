@@ -15,7 +15,7 @@ const hostStorage = () =>
     ? window.storage
     : null;
 
-const scoped = (key, shared) => `smart-edu:${shared ? "shared" : "local"}:${key}`;
+const scoped = (key, shared) => `${shared ? "shared" : "local"}|${key}`;
 
 export const storage = {
   /** Resolves the stored string, or null when the key doesn't exist. */

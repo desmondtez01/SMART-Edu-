@@ -9,9 +9,11 @@ import { yearsRangeLabel } from "../../../domain/students";
 import { TeacherModal } from "../TeacherModal";
 import { hashPassword } from "../../../lib/crypto";
 import { uid } from "../../../lib/ids";
+import { useTenant } from "../../../tenancy/TenantContext";
 
 export function AdminTeachersTab({ data, persist }) {
   const { requestDelete } = useDeleteGuard();
+  const { checkSeat } = useTenant();
 
   const [showTeacherModal, setShowTeacherModal] = useState(false);
 
@@ -53,6 +55,10 @@ export function AdminTeachersTab({ data, persist }) {
 
   const saveTeacher = async () => {
     setTeacherError("");
+    if (!editingTeacherId) {
+      const seat = checkSeat("teacher");
+      if (!seat.ok) { setTeacherError(seat.message); return; }
+    }
     const f = teacherForm;
     if (!f.firstName.trim() || !f.lastName.trim()) {
       setTeacherError("First and last name are required.");

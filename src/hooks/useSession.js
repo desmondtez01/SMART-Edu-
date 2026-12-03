@@ -1,34 +1,38 @@
 import { useCallback, useEffect, useState } from "react";
-import { SESSION_KEY } from "../config/storageKeys";
+import { LAST_SCHOOL_KEY, SESSION_KEY } from "../config/storageKeys";
 import { storage } from "../services/storage";
 
-/* Personal (per-browser) session so a refresh keeps you signed in. */
-export function useSession(users) {
-  const [userId, setUserId] = useState(null);
+/* Personal (per-browser) session: { schoolId, userId, support? }.
+   A refresh keeps you signed in to the same school. */
+export function useSession() {
+  const [session, setSession] = useState(null);
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const id = await storage.get(SESSION_KEY, false);
-        if (id) setUserId(id);
+        const raw = await storage.get(SESSION_KEY, false);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed?.schoolId && parsed?.userId) setSession(parsed);
       } catch {
-        /* no session yet */
+        /* no usable session */
       }
       setChecked(true);
     })();
   }, []);
 
-  const signIn = useCallback(async (id) => {
-    setUserId(id);
-    try { await storage.set(SESSION_KEY, id, false); } catch { /* session just won't survive a refresh */ }
+  const startSession = useCallback(async (next) => {
+    setSession(next);
+    try {
+      await storage.set(SESSION_KEY, JSON.stringify(next), false);
+      if (!next.support) await storage.set(LAST_SCHOOL_KEY, next.schoolId, false);
+    } catch { /* session just won't survive a refresh */ }
   }, []);
 
-  const signOut = useCallback(async () => {
-    setUserId(null);
+  const endSession = useCallback(async () => {
+    setSession(null);
     try { await storage.delete(SESSION_KEY, false); } catch { /* ignore */ }
   }, []);
 
-  const user = users?.find((u) => u.id === userId) || null;
-  return { user, checked, signIn, signOut };
+  return { session, checked, startSession, endSession };
 }
