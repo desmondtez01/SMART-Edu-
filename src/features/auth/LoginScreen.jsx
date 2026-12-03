@@ -39,6 +39,12 @@ export function LoginScreen({ users, onLogin }) {
       } else {
         onLogin(match.id);
       }
+    } catch (e) {
+      setError(
+        e?.message === "INSECURE_CONTEXT"
+          ? "Sign-in needs a secure connection — open the app over https:// or on localhost."
+          : "Couldn't sign you in — please try again."
+      );
     } finally {
       setBusy(false);
     }

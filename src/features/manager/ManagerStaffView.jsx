@@ -10,7 +10,7 @@ import { uid } from "../../lib/ids";
    visibility only) plus office/support staff, which the manager adds and
    manages directly here. Teachers stay Admin's to hire/edit/remove; this
    page only ever creates or deletes the non-teaching kind. */
-export function ManagerStaffView({ data, persist, user, requestDelete }) {
+export function ManagerStaffView({ data, persist, requestDelete }) {
   const [q, setQ] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState(BLANK_STAFF_FORM);

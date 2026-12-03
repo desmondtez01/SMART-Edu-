@@ -131,7 +131,6 @@ export function TeacherViews({ tab, data, persist, user, setTab }) {
 
     // Announcements from the office (admins/managers), plus my classes' notices
     const staffIds = data.users.filter((u) => u.role === "admin" || u.role === "manager").map((u) => u.id);
-    const myClassIds = myClasses.map((c) => c.id);
     const notices = (data.announcements || [])
       .filter((n) => staffIds.includes(n.authorId) && announcementVisibleTo(data, n, user))
       .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
@@ -198,7 +197,6 @@ export function TeacherViews({ tab, data, persist, user, setTab }) {
               <ul className="sm-ann-mini">
                 {notices.map((n) => {
                   const author = data.users.find((u) => u.id === n.authorId);
-                  const cls = data.classes.find((c) => c.id === n.audience);
                   return (
                     <li key={n.id}>
                       <div className="sm-ann-mini-head">

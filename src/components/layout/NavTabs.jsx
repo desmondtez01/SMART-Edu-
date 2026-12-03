@@ -1,12 +1,21 @@
+import { useEffect, useRef } from "react";
 import { TABS_BY_ROLE } from "../../config/roles";
 import { useT } from "../../i18n/LangContext";
 import { TRANSLATIONS } from "../../i18n/translations";
 
 export function NavTabs({ role, tab, setTab, unread, approvals }) {
   const { t } = useT();
+  const navRef = useRef(null);
+
+  // On narrow screens the tab strip scrolls sideways; keep the active tab in view
+  // (e.g. after a "View all" link jumps to a tab that was off-screen).
+  useEffect(() => {
+    navRef.current?.querySelector(".is-active")?.scrollIntoView?.({ inline: "center", block: "nearest" });
+  }, [tab]);
+
   const label = (item) => (role === "parent" && TRANSLATIONS.en[`nav.${item.id}`]) ? t(`nav.${item.id}`) : item.label;
   return (
-    <nav className="sm-tabs">
+    <nav className="sm-tabs" ref={navRef} aria-label="Sections">
       {TABS_BY_ROLE[role].map((item) => {
         const Icon = item.icon;
         const badge = item.id === "messages" ? unread : item.id === "approvals" ? approvals : 0;
@@ -15,6 +24,7 @@ export function NavTabs({ role, tab, setTab, unread, approvals }) {
             key={item.id}
             className={`sm-tab ${tab === item.id ? "is-active" : ""}`}
             onClick={() => setTab(item.id)}
+            aria-current={tab === item.id ? "page" : undefined}
           >
             <Icon size={15} strokeWidth={1.75} />
             {label(item)}

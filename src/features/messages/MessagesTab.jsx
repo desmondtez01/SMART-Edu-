@@ -43,6 +43,9 @@ export function MessagesTab({ data, persist, user }) {
     if (!activeId) return;
     const convo = (data.conversations || []).find((c) => c.id === activeId);
     if (convo && isUnread(data, convo, user)) markRead(activeId);
+    // Deliberately keyed on the data that can change while a thread is open; markRead/data/user
+    // are re-created every render and would re-fire this on each keystroke elsewhere.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId, data.messages, data.reads]);
 
   /* Conversations come in two kinds:
@@ -352,7 +355,7 @@ export function MessagesTab({ data, persist, user }) {
           else if (user.role === "teacher") counterpart = isStaff ? "School office" : (parent?.name || "Parent");
           return (
             <li key={c.id} className={`sm-convo-row${unread ? " is-unread" : ""}`} onClick={() => openConversation(c.id)}>
-              {unread && <span className="sm-unread-dot" title="New message" />}
+              {unread && <span className="sm-unread-dot" title={t("msg.newMessage")} />}
               <div className="sm-convo-main">
                 <div className="sm-convo-top">
                   <strong>{c.subject}</strong>

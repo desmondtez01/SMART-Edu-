@@ -12,7 +12,8 @@ export const DeleteGuardContext = React.createContext(null);
 
 export function useDeleteGuard() {
   const ctx = React.useContext(DeleteGuardContext);
-  if (!ctx) return { requestDelete: (opts) => opts.onConfirm?.() }; // fail-open outside provider, e.g. in tests
+  // Fail closed: without the provider there is no password prompt, so a delete must not silently go through.
+  if (!ctx) throw new Error("useDeleteGuard must be used inside <DeleteGuardProvider>");
   return ctx;
 }
 

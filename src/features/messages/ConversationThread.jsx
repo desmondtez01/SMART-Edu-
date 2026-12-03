@@ -75,7 +75,7 @@ export function ConversationThread({ conversation, messages, data, user, onBack,
       right={
         <div className="sm-inline-controls">
           <span className="sm-status-dot" style={{ "--chip": meta.color }}><CircleDot size={10} /> {meta.label}</span>
-          <button className="sm-icon-btn" onClick={onBack} title="Back to list"><ArrowLeft size={16} /></button>
+          <button className="sm-icon-btn" onClick={onBack} title={t("msg.backToList")}><ArrowLeft size={16} /></button>
         </div>
       }
     >
@@ -112,7 +112,7 @@ export function ConversationThread({ conversation, messages, data, user, onBack,
           {canReply ? (
             <>
               <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={user.role === "parent" ? t("msg.typePlaceholder") : "Type a message…"} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} />
-              <button className="sm-icon-btn sm-send-btn" onClick={send} title="Send"><Send size={16} /></button>
+              <button className="sm-icon-btn sm-send-btn" onClick={send} title={t("action.send")}><Send size={16} /></button>
             </>
           ) : (
             <div className="sm-subtle" style={{ padding: "8px 4px" }}>

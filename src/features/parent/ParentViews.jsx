@@ -121,7 +121,6 @@ export function ParentViews({ tab, data, user, setTab }) {
     });
 
     // School announcements addressed to these children
-    const kidClassIds = myKids.flatMap((k) => k.classIds);
     (data.announcements || [])
       .filter((n) => announcementVisibleTo(data, n, user))
       .forEach((n) => {
@@ -348,7 +347,6 @@ export function ParentViews({ tab, data, user, setTab }) {
   }
 
   if (tab === "announcements") {
-    const kidClassIds = kid?.classIds || [];
     const items = data.announcements.filter((n) => announcementVisibleTo(data, n, user));
     return (
       <Card title={t("ann.title")} eyebrow={t("ann.eyebrow")} right={KidPicker}>
