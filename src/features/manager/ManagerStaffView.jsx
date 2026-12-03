@@ -8,7 +8,7 @@ import { uid } from "../../lib/ids";
 
 /* Full staff directory — teachers (from Admin > Teachers, shown for
    visibility only) plus office/support staff, which the manager adds and
-   manages directly here. Teachers stay Admin's to hire/edit/remove; this
+   manages directly here. Teachers are managed on the Teachers tab; this
    page only ever creates or deletes the non-teaching kind. */
 export function ManagerStaffView({ data, persist, requestDelete }) {
   const [q, setQ] = useState("");
@@ -67,7 +67,7 @@ export function ManagerStaffView({ data, persist, requestDelete }) {
       right={<button className="sm-btn" onClick={openAdd}><Plus size={15} /> Add staff</button>}
     >
       <p className="sm-subtle" style={{ marginTop: -4, marginBottom: 12 }}>
-        Teachers are listed here for visibility, but they're hired and managed from Admin → Teachers. "Add staff" is for office/support staff only.
+        Teachers are listed here for visibility, but they're added and managed on the Teachers tab. "Add staff" is for office/support staff only.
       </p>
       <div className="sm-input-icon" style={{ maxWidth: 340, marginBottom: 14 }}>
         <Search size={15} />
@@ -88,7 +88,7 @@ export function ManagerStaffView({ data, persist, requestDelete }) {
                 {r.kind === "Office staff" ? (
                   <button className="sm-icon-btn" onClick={() => removeStaff(r)} title="Remove"><Trash2 size={15} /></button>
                 ) : (
-                  <span className="sm-subtle" style={{ fontSize: 11 }}>via Admin</span>
+                  <span className="sm-subtle" style={{ fontSize: 11 }}>Teachers tab</span>
                 )}
               </td>
             </tr>

@@ -1,4 +1,4 @@
-import { tenantDataKey } from "../config/storageKeys";
+import { tenantBackupKey, tenantDataKey } from "../config/storageKeys";
 import { buildEmptyTenantData, buildSampleTenantData } from "../data/tenantSeed";
 import { assertTenant, withTenant } from "../tenancy/tenantData";
 import { storage } from "./storage";
@@ -12,9 +12,9 @@ export const tenantRepository = {
     const key = tenantDataKey(school.schoolId);
     const raw = await storage.get(key, true);
     if (raw == null) {
-      const seed = school.dataProfile === "empty"
-        ? buildEmptyTenantData(school, { name: school.ownerName, email: school.ownerEmail, username: "admin", passwordHash: "" })
-        : buildSampleTenantData(school);
+      // Only the built-in demo schools self-seed. A real school's dataset is created at
+      // registration; if it is somehow missing, start empty (nobody can sign in) rather than invent accounts.
+      const seed = school.demo ? buildSampleTenantData(school) : buildEmptyTenantData(school, null);
       const stamped = withTenant(seed, school.schoolId);
       const seeded = JSON.stringify(stamped);
       await storage.set(key, seeded, true);
@@ -56,5 +56,25 @@ export const tenantRepository = {
     } catch {
       return null;
     }
+  },
+
+  /** Operator tools: keep the current dataset as the school's single restore point. */
+  async backup(schoolId) {
+    const raw = await storage.get(tenantDataKey(schoolId), true);
+    if (raw != null) await storage.set(tenantBackupKey(schoolId), JSON.stringify({ at: new Date().toISOString(), raw }), true);
+  },
+
+  async backupInfo(schoolId) {
+    const raw = await storage.get(tenantBackupKey(schoolId), true);
+    try { return raw ? { at: JSON.parse(raw).at } : null; } catch { return null; }
+  },
+
+  /** Puts the restore point back (still checked against the school's ID). */
+  async restoreBackup(schoolId) {
+    const stored = await storage.get(tenantBackupKey(schoolId), true);
+    if (!stored) throw new Error("No backup to restore.");
+    const { raw } = JSON.parse(stored);
+    assertTenant(JSON.parse(raw), schoolId);
+    await storage.set(tenantDataKey(schoolId), raw, true);
   },
 };

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { LAST_SCHOOL_KEY, SESSION_KEY } from "../config/storageKeys";
+import { SESSION_KEY } from "../config/storageKeys";
+import { recentSchools } from "../services/recentSchools";
 import { storage } from "../services/storage";
 
-/* Personal (per-browser) session: { schoolId, userId, support? }.
-   A refresh keeps you signed in to the same school. */
+/* Personal (per-browser) school session: { schoolId, userId }. A refresh keeps you signed
+   in to the same school. Successful sign-ins are added to this device's recent School IDs.
+   Operators use a separate session (useOperatorSession) so the two never mix. */
 export function useSession() {
   const [session, setSession] = useState(null);
   const [checked, setChecked] = useState(false);
@@ -13,7 +15,7 @@ export function useSession() {
       try {
         const raw = await storage.get(SESSION_KEY, false);
         const parsed = raw ? JSON.parse(raw) : null;
-        if (parsed?.schoolId && parsed?.userId) setSession(parsed);
+        if (parsed?.schoolId && parsed?.userId) setSession({ schoolId: parsed.schoolId, userId: parsed.userId });
       } catch {
         /* no usable session */
       }
@@ -25,7 +27,7 @@ export function useSession() {
     setSession(next);
     try {
       await storage.set(SESSION_KEY, JSON.stringify(next), false);
-      if (!next.support) await storage.set(LAST_SCHOOL_KEY, next.schoolId, false);
+      await recentSchools.remember(next.schoolId);
     } catch { /* session just won't survive a refresh */ }
   }, []);
 

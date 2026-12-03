@@ -18,9 +18,9 @@ const DEMO_FLAVOURS = {
   "SKY-BK-007": { first: ["Lucas", "Mina", "Omar"], notice: "New conversation groups start next week — see the timetable." },
 };
 
-const welcomeNotice = (school, body) => ({
+const welcomeNotice = (school, body, authorId = "u-admin1") => ({
   id: "n1",
-  authorId: "u-admin1",
+  authorId,
   audience: "all",
   title: `Welcome to ${school.schoolName}`,
   body,
@@ -28,7 +28,7 @@ const welcomeNotice = (school, body) => ({
 });
 
 /** Full sample dataset (students, classes, timetable, grades, bills, activities …). */
-export function buildSampleTenantData(school, owner) {
+export function buildSampleTenantData(school) {
   const data = clone(SEED);
   const flavour = DEMO_FLAVOURS[school.schoolId];
   const first = flavour?.first || ["Sam", "Alex", "Jamie"];
@@ -39,12 +39,12 @@ export function buildSampleTenantData(school, owner) {
   data.announcements = [
     welcomeNotice(school, flavour?.notice || `Welcome to ${school.schoolName}. This sample data is here to help you explore — edit or delete it any time.`),
   ];
-  if (owner) applyOwner(data, owner);
   data.schoolId = school.schoolId;
   return data;
 }
 
-/** Clean slate: just the owner's accounts, an empty roster and sensible term dates. */
+/** Clean slate: ONE primary Manager account (the registrant), an empty roster and sensible term dates.
+    Admins, teachers, parents and students are created later by the school itself. */
 export function buildEmptyTenantData(school, owner) {
   const year = new Date().getFullYear() + (new Date().getMonth() >= 10 ? 1 : 0);
   const data = {
@@ -55,7 +55,7 @@ export function buildEmptyTenantData(school, owner) {
     attendance: [],
     grades: [],
     assessments: [],
-    announcements: [welcomeNotice(school, "Your SKYschool workspace is ready. Start by creating classes, then add teachers, parents and students.")],
+    announcements: [welcomeNotice(school, "Your SKYschool workspace is ready. Start by creating classes, then add teachers, parents and students.", "u-mgr1")],
     conversations: [],
     messages: [],
     bills: [],
@@ -74,31 +74,59 @@ export function buildEmptyTenantData(school, owner) {
     },
     staff: [],
   };
-  data.users = [ownerAccount(owner, "admin", "u-admin1"), ownerAccount(owner, "manager", "u-mgr1")];
+  data.users = owner ? [managerAccount(owner)] : [];
   return data;
 }
 
-/* The registrant becomes the Head Administrator; a linked manager account carries the
-   oversight tabs (approvals, change log). Both start with the same chosen password. */
-function ownerAccount(owner, role, id) {
-  const isAdmin = role === "admin";
+/* The single initial account for a new school. Role "manager" can create every other account. */
+function managerAccount(owner) {
   return {
-    id,
+    id: "u-mgr1",
     name: owner.name,
-    role,
-    title: isAdmin ? "Head Administrator" : "School Manager",
+    role: "manager",
+    title: "School Manager",
     email: owner.email || "",
-    username: isAdmin ? owner.username : `${owner.username}.manager`,
+    username: owner.username,
     passwordHash: owner.passwordHash,
   };
 }
 
-/* Sample data keeps the base seed's ids (so grades/classes still link up) but swaps the demo
-   admin and manager for the registrant, and forces everyone else to set a new password. */
-function applyOwner(data, owner) {
-  data.users = data.users.map((u) => {
-    if (u.id === "u-admin1") return ownerAccount(owner, "admin", u.id);
-    if (u.id === "u-mgr1") return ownerAccount(owner, "manager", u.id);
-    return { ...u, mustChangePassword: true };
-  });
+/* ---- Optional demo sample data ("Load Demo Sample Data" button) ---- */
+
+/** Sample data may only be loaded into a school that hasn't started building its own records. */
+export function canLoadSample(data) {
+  return (
+    data.students.length === 0 &&
+    data.classes.length === 0 &&
+    !data.users.some((u) => u.role !== "manager") &&
+    !data.sampleLoaded
+  );
+}
+
+/** Demo usernames that would collide with the school's existing accounts (empty when safe). */
+export function sampleConflicts(data, school) {
+  const taken = new Set(data.users.map((u) => u.username.toLowerCase()));
+  return buildSampleTenantData(school).users
+    .filter((u) => u.id !== "u-mgr1" && taken.has(u.username.toLowerCase()))
+    .map((u) => u.username);
+}
+
+/** The demo logins that a sample load adds, so the UI can show them. */
+export const SAMPLE_LOGINS = [
+  ["Administrator", "priya.nair", "admin123"],
+  ["Teacher", "james.carter", "teach123"],
+  ["Parent", "fatima.khan", "parent123"],
+];
+
+/** Adds the sample records to an empty school. The school's own Manager is kept untouched. */
+export function mergeSampleData(existing, school) {
+  const sample = buildSampleTenantData(school);
+  return {
+    ...sample,
+    schoolId: school.schoolId,
+    users: [...existing.users, ...sample.users.filter((u) => u.id !== "u-mgr1")],
+    announcements: [...existing.announcements, ...sample.announcements.map((a) => ({ ...a, id: "n-sample", authorId: "u-admin1" }))],
+    auditLog: existing.auditLog || [],
+    sampleLoaded: true,
+  };
 }

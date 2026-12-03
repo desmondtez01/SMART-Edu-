@@ -1,8 +1,9 @@
 import { useDeleteGuard } from "../../components/DeleteGuard";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { LoadSampleCard } from "./LoadSampleCard";
+import { ManagerAdminsView } from "./ManagerAdminsView";
 import { ManagerStaffView } from "./ManagerStaffView";
-import { ManagerStudentsView } from "./ManagerStudentsView";
 import { todayISO } from "../../lib/dates";
 
 export function ManagerViews({ tab, data, persist }) {
@@ -16,6 +17,8 @@ export function ManagerViews({ tab, data, persist }) {
     log.forEach((e) => { byActor[e.actorName] = (byActor[e.actorName] || 0) + 1; });
     const topActors = Object.entries(byActor).sort((a, b) => b[1] - a[1]).slice(0, 4);
     return (
+      <>
+      <LoadSampleCard data={data} persist={persist} />
       <div className="sm-grid">
         <Card title="Total changes logged" eyebrow="Manager · Audit">
           <div className="sm-big-stat">{log.length}</div>
@@ -35,11 +38,12 @@ export function ManagerViews({ tab, data, persist }) {
           )}
         </Card>
       </div>
+      </>
     );
   }
 
-  if (tab === "students") {
-    return <ManagerStudentsView data={data} />;
+  if (tab === "admins") {
+    return <ManagerAdminsView data={data} persist={persist} />;
   }
 
   if (tab === "staff") {

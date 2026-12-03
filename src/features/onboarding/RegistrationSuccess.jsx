@@ -22,13 +22,10 @@ export function RegistrationSuccess({ result, onContinue, continueLabel }) {
       </div>
       <div className="sm-gate-meta"><PlanBadge plan={school.plan} /><StatusBadge status={sub.status} /><span className="sm-subtle">until {fmtDate(school.validUntil)}</span></div>
       <p>
-        Staff and parents sign in with this School ID plus their own username and password.
-        Your accounts: <span className="sm-mono">{accounts.admin}</span> (Administrator) and{" "}
-        <span className="sm-mono">{accounts.manager}</span> (Manager) — same password.
+        Your Manager login: School ID <span className="sm-mono">{school.schoolId}</span> + username{" "}
+        <span className="sm-mono">{accounts.manager}</span>. Add administrators, teachers, parents and students
+        from the workspace, then share the School ID with them — it isn't listed anywhere public.
       </p>
-      {school.dataProfile === "sample" && (
-        <p className="sm-subtle">Sample data includes demo staff and parent accounts. Remove or reset them before going live.</p>
-      )}
       <button className="sm-btn" type="button" onClick={onContinue}>{continueLabel} <ArrowRight size={15} /></button>
     </div>
   );
