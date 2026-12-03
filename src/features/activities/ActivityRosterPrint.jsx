@@ -1,8 +1,10 @@
 import { useEffect } from "react";
+import { useTenant } from "../../tenancy/TenantContext";
 import { Printer, School, X } from "lucide-react";
 import { ACTIVITY_CATEGORIES, datesLabel, termsLabel, yearsLabel } from "../../domain/activities";
 
 export function ActivityRosterPrint({ data, activity, category, roster, onClose }) {
+  const { schoolName } = useTenant();
   const today = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   const categoryLabel = ACTIVITY_CATEGORIES[category]?.label || "Activity";
 
@@ -25,7 +27,7 @@ export function ActivityRosterPrint({ data, activity, category, roster, onClose 
         <div className="sm-report">
           <header className="sm-report-head">
             <div className="sm-report-crest"><School size={26} strokeWidth={1.5} /></div>
-            <h1>Greenford School</h1>
+            <h1>{schoolName}</h1>
             <div className="sm-report-sub">{categoryLabel} — Student List</div>
           </header>
 

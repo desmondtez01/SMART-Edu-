@@ -1,18 +1,28 @@
-import { Globe, LogOut, School } from "lucide-react";
+import { Globe, LogOut } from "lucide-react";
+import { PlanBadge, StatusBadge } from "../ui/PlanBadge";
+import { Wordmark } from "../ui/Wordmark";
 import { ROLE_META } from "../../config/roles";
 import { useT } from "../../i18n/LangContext";
 import { LANGUAGES } from "../../i18n/languages";
+import { useTenant } from "../../tenancy/TenantContext";
 
 export function TopBar({ user, onLogout, onOpenProfile }) {
   const { lang, t, setLang } = useT();
+  const { school, subscription } = useTenant();
   const meta = ROLE_META[user.role];
   const isParent = user.role === "parent";
   const roleLabel = isParent ? t("role.parent") : meta.label;
   return (
     <header className="sm-topbar">
       <div className="sm-brand">
-        <School size={20} strokeWidth={1.75} />
-        <span>Greenford School</span>
+        <Wordmark />
+        <span className="sm-workspace-chip" title={`${school.schoolName} · ${school.schoolId}`}>
+          <span className="sm-workspace-name">{school.schoolName}</span>
+          <span className="sm-mono sm-workspace-id">{school.schoolId}</span>
+        </span>
+        {user.role !== "parent" && user.role !== "teacher" && (
+          <span className="sm-badge-row"><PlanBadge plan={school.plan} /><StatusBadge status={subscription.status} /></span>
+        )}
       </div>
       <div className="sm-user">
         {isParent && (

@@ -1,6 +1,8 @@
-# SMART-Edu — Greenford School management prototype
+# SKYschool — multi-school / multi-center management platform (prototype)
 
-Four role portals (Manager, Admin, Teacher, Parent) behind a single login. React 18 + Vite.
+One app, many registered schools and centers. Each has its own **School ID**, its own data and its own
+subscription. Four role portals per school (Manager, Admin, Teacher, Parent) plus a platform console for
+the operator. React 18 + Vite.
 
 ```bash
 npm install
@@ -9,8 +11,53 @@ npm run build    # production bundle in dist/
 npm run lint
 ```
 
-Demo logins (from `src/config/roles.js`): `grace.okoro`/`admin123` (manager), `priya.nair`/`admin123` (admin),
-`james.carter`/`teach123` (teacher), `fatima.khan`/`parent123` (parent).
+## Trying it
+
+Sign in with **School ID + username + password**. On the login screen every demo school is one click
+(or open `/?school=SKY-KL-001` to prefill the ID).
+
+| School ID | Center | Plan / state | What it shows |
+|---|---|---|---|
+| `SKY-KL-001` | Bright Horizon Academy (School) | Enterprise · active | Full-featured baseline |
+| `SKY-SG-002` | Orchard Tuition Centre | Growth · active, renews in 9 days | Renewal-window banner |
+| `SKY-PG-003` | Little Sparks Enrichment Hub | Starter · active | Seat limit reached (3/3), Activities locked |
+| `SKY-JB-004` | Maple Grove Learning Centre | Trial · 9 days left | Trial banner |
+| `SKY-IP-005` | Riverside College | Growth · **expired** | Renewal gate |
+| `SKY-MK-006` | Summit Prep Centre | Starter · **suspended** | Suspended gate |
+| `SKY-BK-007` | Cedar Hill Language Centre | Growth · past due | Payment-overdue banner |
+| `SKY-HQ` | Platform console | — | Operator view of all schools |
+
+All demo schools share these logins: `priya.nair`/`admin123` (admin), `grace.okoro`/`admin123` (manager),
+`james.carter`/`teach123` (teacher), `fatima.khan`/`parent123` (parent). Platform: `platform.admin`/`skyadmin123`.
+
+- **Isolation:** post an announcement in `SKY-KL-001`, sign in to `SKY-SG-002` — it isn't there (different students too).
+- **Gates:** sign in to `SKY-IP-005` or `SKY-MK-006` as admin → renewal/upgrade screen; pick a plan ("Activate plan", demo checkout, no payment) to restore access. Teachers/parents only see "contact your administrator".
+- **Register a new center:** login screen → *Register a new school or center* (or the platform console → *Register center*). Auto-generated ID (`SKY-<region>-NNN`, editable), plan or 14-day trial, sample data or a clean workspace, then *Open my workspace*.
+- **Platform console (`SKY-HQ`):** stats, search/filter, open any school as support (banner + *Back to console*), manage plan/status/limits, renew, suspend, reactivate.
+- **Demo tools:** on a demo school, Admin/Manager → *Subscription* has buttons to jump it into trial/near-expiry/overdue/expired/suspended.
+
+## Multi-tenant architecture
+
+| Concern | Where |
+|---|---|
+| Plans, limits, features, statuses | `src/tenancy/plans.js` |
+| School ID format, generation, validation | `src/tenancy/schoolId.js` |
+| Subscription evaluation (expired by date, banners, seat/feature checks, renewal patch) | `src/tenancy/subscription.js` (pure) |
+| Tenant guards (`withTenant`, `assertTenant`) | `src/tenancy/tenantData.js` |
+| Current tenant for components (`useTenant()`) | `src/tenancy/TenantContext.jsx` |
+| Storage keys (single source) | `src/config/storageKeys.js` |
+| Persistence boundaries | `src/services/registryRepository.js` (schools), `tenantRepository.js` (one school's data) |
+| Auth boundary | `src/services/authService.js` |
+| Registration | `src/services/onboardingService.js` |
+
+Data is partitioned **per School ID** (`skyschool:tenant:<schoolId>:data`), every record is stamped with
+`schoolId`, loads assert the stamp, and hooks drop in-flight results for a school you have left. The registry
+(`skyschool:registry`) holds schools and subscription state separately from tenant data.
+
+**Moving to Supabase:** `schools` table ← registry; add `school_id` to every tenant table and enable RLS with
+`school_id = (auth.jwt() ->> 'school_id')::text`; implement `tenantRepository`/`registryRepository`/`authService`
+against it (signatures are the boundary); evaluate subscriptions server-side (`evaluateSubscription` ports 1:1).
+Demo-only pieces to drop: `data/demoSchools.js`, `tenantSeed.js`, the demo checkout, support-session shortcut.
 
 ## Layout
 
@@ -21,12 +68,12 @@ Demo logins (from `src/config/roles.js`): `grace.okoro`/`admin123` (manager), `p
 | `src/components/` | Shared UI (`ui/`), page chrome (`layout/`), `DeleteGuard`, `ErrorBoundary` |
 | `src/domain/` | Pure business logic, no React: audit diffing, change requests, assessment/term rules, messaging + unread, rules-based assistant bot, activity enrolment, timetable generator |
 | `src/features/admin/tabs/` | One component per admin tab, each owning its own state; `AdminViews.jsx` is a thin dispatcher and `useFixedAssessmentSync` keeps the per-term assessment slots in step |
-| `src/hooks/` | `useSchoolData`, `useSession`, `useParentLang`, `useAuditedPersist`, `useDocumentMeta`, `useEscapeToCloseModal` |
+| `src/hooks/` | `useSchoolData(school)`, `useRegistry`, `useSession`, `useParentLang`, `useAuditedPersist`, `useDocumentMeta`, `useEscapeToCloseModal` |
 | `src/services/` | `storage.js` (only file touching storage) and `schoolRepository.js` (load / save / poll) |
-| `src/data/seed.js` | Demo data — delete when a real backend exists |
+| `src/data/` | `seed.js` sample dataset, `demoSchools.js`, `tenantSeed.js` — delete when a real backend exists |
 | `src/i18n/` | `LangContext`, languages, one locale file per language |
 | `src/config/` | Roles, tabs, academic constants, storage keys |
-| `src/styles/theme.css` | Design tokens and all styles |
+| `src/styles/` | `theme.css` design tokens and base styles, `tenancy.css` SKYschool/subscription UI |
 
 ## Behaviour changes vs. the original single file
 
@@ -54,12 +101,14 @@ Everything else is a verbatim move. Deliberate differences:
 
 These are inherent to a client-only prototype and need a backend, not more refactoring:
 
+- **Tenant isolation is a storage partition, not a security boundary.** Every client can read every school's storage key; real isolation needs server-side RLS.
+- **Subscription enforcement is client-side**, and the demo checkout takes no payment.
 - **Auth is client-side.** Passwords are unsalted SHA-256 compared in the browser; the full `users` list (with hashes) is delivered to every client; no rate limiting; the session is just a user id in storage.
 - **Authorisation is UI-only.** Role checks decide what renders, but every client holds all data (billing, messages, other families' records).
 - **The "append-only" audit log and the delete-password prompt are enforced client-side only.** `useDeleteGuard` fails open outside its provider.
 - **One JSON document, last-write-wins**, polled every 3.5 s. Concurrent writers can overwrite each other.
 - Large components remain (`TeacherViews`, `MessagesTab`, `ParentViews`, `AdminGradesTab`, ~300-400 lines); the same per-tab split used for admin would apply.
 - Login has no rate limiting or lockout (it can't be enforced client-side); "Term 1/2/3" labels and the assistant's replies are not translated.
-- Demo credentials are displayed on the login screen; remove with the seed data.
+- Demo schools and credentials are displayed on the login screen; remove with the seed data.
 
 Suggested backend path (e.g. Supabase/Postgres): normalise `SEED` into tables (users, students, classes, grades, bills, conversations/messages, audit_log …), use real auth + row-level security per role, implement `schoolRepository` against it, and make the audit log an insert-only table written by triggers.

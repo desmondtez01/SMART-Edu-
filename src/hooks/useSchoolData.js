@@ -1,65 +1,78 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { schoolRepository } from "../services/schoolRepository";
+import { tenantRepository } from "../services/tenantRepository";
+import { withTenant } from "../tenancy/tenantData";
 
 const POLL_MS = 3500;
 
-/* Loads the shared school dataset, keeps it fresh with light polling (so messages
-   and other shared changes appear without a manual refresh), and exposes an
-   optimistic `persist`.
+/* Loads ONE school's dataset, keeps it fresh with light polling, and exposes an optimistic
+   `persist`. Everything is keyed by School ID:
+   - switching school never shows the previous school's data (state carries its own ID),
+   - results of in-flight polls/saves for a school we've left are discarded,
+   - every write is stamped with the school's ID.
 
-   status: "loading" | "ready" | "error"
-   saveError: set when the last write failed (the UI has already updated
-              optimistically, so this is the only signal that it didn't stick). */
-export function useSchoolData() {
-  const [data, setData] = useState(null);
-  const [status, setStatus] = useState("loading");
+   status: "idle" (no school) | "loading" | "ready" | "error"
+   saveError: set when the last write failed (the UI already updated optimistically). */
+export function useSchoolData(school) {
+  const schoolId = school?.schoolId ?? null;
+  const schoolRef = useRef(school);
+  schoolRef.current = school;
+  const activeId = useRef(schoolId);
+  activeId.current = schoolId;
+
+  // `slot` remembers which school its data belongs to.
+  const [slot, setSlot] = useState({ schoolId: null, data: null, status: "idle" });
   const [saveError, setSaveError] = useState(null);
   const latestRef = useRef(null);
-  // Guards against a poll that started before a local write finishing afterwards and
-  // overwriting the optimistic UI with the older stored copy.
   const writeVersionRef = useRef(0);
   const pendingWritesRef = useRef(0);
 
   useEffect(() => {
+    latestRef.current = null;
+    setSaveError(null);
+    if (!schoolId) return undefined;
     let alive = true;
     (async () => {
       try {
-        const { raw, data: loaded } = await schoolRepository.load();
+        const { raw, data } = await tenantRepository.load(schoolRef.current);
         if (!alive) return;
         latestRef.current = raw;
-        setData(loaded);
-        setStatus("ready");
+        setSlot({ schoolId, data, status: "ready" });
       } catch (e) {
         console.error("Failed to load school data", e);
-        if (alive) setStatus("error");
+        if (alive) setSlot({ schoolId, data: null, status: "error" });
       }
     })();
     return () => { alive = false; };
-  }, []);
+  }, [schoolId]);
 
   useEffect(() => {
+    if (!schoolId) return undefined;
+    let alive = true;
     const timer = setInterval(async () => {
       try {
         const versionAtStart = writeVersionRef.current;
-        const next = await schoolRepository.poll(latestRef.current);
-        const staleBecauseOfLocalWrite = pendingWritesRef.current > 0 || writeVersionRef.current !== versionAtStart;
-        if (next && !staleBecauseOfLocalWrite) {
+        const next = await tenantRepository.poll(schoolId, latestRef.current);
+        const stale = pendingWritesRef.current > 0 || writeVersionRef.current !== versionAtStart;
+        if (alive && next && !stale) {
           latestRef.current = next.raw;
-          setData(next.data);
+          setSlot({ schoolId, data: next.data, status: "ready" });
         }
       } catch {
         /* ignore transient poll errors */
       }
     }, POLL_MS);
-    return () => clearInterval(timer);
-  }, []);
+    return () => { alive = false; clearInterval(timer); };
+  }, [schoolId]);
 
   const persist = useCallback(async (next) => {
-    setData(next);
+    if (!schoolId) return;
+    const stamped = withTenant(next, schoolId);
+    if (activeId.current === schoolId) setSlot({ schoolId, data: stamped, status: "ready" });
     writeVersionRef.current += 1;
     pendingWritesRef.current += 1;
     try {
-      latestRef.current = await schoolRepository.save(next);
+      const raw = await tenantRepository.save(schoolId, stamped);
+      if (activeId.current === schoolId) latestRef.current = raw;
       setSaveError(null);
     } catch (e) {
       console.error("Failed to save school data", e);
@@ -68,9 +81,11 @@ export function useSchoolData() {
       pendingWritesRef.current -= 1;
       writeVersionRef.current += 1;
     }
-  }, []);
+  }, [schoolId]);
 
   const dismissSaveError = useCallback(() => setSaveError(null), []);
 
-  return { data, status, persist, saveError, dismissSaveError };
+  const current = slot.schoolId === schoolId;
+  const status = !schoolId ? "idle" : current ? slot.status : "loading";
+  return { data: current ? slot.data : null, status, persist, saveError, dismissSaveError };
 }
