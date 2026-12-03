@@ -5,7 +5,7 @@ import { ManagerStaffView } from "./ManagerStaffView";
 import { ManagerStudentsView } from "./ManagerStudentsView";
 import { todayISO } from "../../lib/dates";
 
-export function ManagerViews({ tab, data, persist, user }) {
+export function ManagerViews({ tab, data, persist }) {
   const { requestDelete } = useDeleteGuard();
 
   if (tab === "overview") {
@@ -43,7 +43,7 @@ export function ManagerViews({ tab, data, persist, user }) {
   }
 
   if (tab === "staff") {
-    return <ManagerStaffView data={data} persist={persist} user={user} requestDelete={requestDelete} />;
+    return <ManagerStaffView data={data} persist={persist} requestDelete={requestDelete} />;
   }
 
   return null;

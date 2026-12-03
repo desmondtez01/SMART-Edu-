@@ -1,7 +1,12 @@
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 
+/* Locale used for display dates. Set once per render by App from the active
+   language (parents can switch language; everyone else keeps the browser default). */
+let dateLocale;
+export const setDateLocale = (locale) => { dateLocale = locale; };
+
 export const fmtDate = (iso) =>
-  new Date(iso + "T00:00:00").toLocaleDateString(undefined, {
+  new Date(iso + "T00:00:00").toLocaleDateString(dateLocale, {
     month: "short",
     day: "numeric",
     year: "numeric",

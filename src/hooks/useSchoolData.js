@@ -15,6 +15,10 @@ export function useSchoolData() {
   const [status, setStatus] = useState("loading");
   const [saveError, setSaveError] = useState(null);
   const latestRef = useRef(null);
+  // Guards against a poll that started before a local write finishing afterwards and
+  // overwriting the optimistic UI with the older stored copy.
+  const writeVersionRef = useRef(0);
+  const pendingWritesRef = useRef(0);
 
   useEffect(() => {
     let alive = true;
@@ -36,8 +40,10 @@ export function useSchoolData() {
   useEffect(() => {
     const timer = setInterval(async () => {
       try {
+        const versionAtStart = writeVersionRef.current;
         const next = await schoolRepository.poll(latestRef.current);
-        if (next) {
+        const staleBecauseOfLocalWrite = pendingWritesRef.current > 0 || writeVersionRef.current !== versionAtStart;
+        if (next && !staleBecauseOfLocalWrite) {
           latestRef.current = next.raw;
           setData(next.data);
         }
@@ -50,12 +56,17 @@ export function useSchoolData() {
 
   const persist = useCallback(async (next) => {
     setData(next);
+    writeVersionRef.current += 1;
+    pendingWritesRef.current += 1;
     try {
       latestRef.current = await schoolRepository.save(next);
       setSaveError(null);
     } catch (e) {
       console.error("Failed to save school data", e);
       setSaveError("Your last change could not be saved. It may be lost if you refresh.");
+    } finally {
+      pendingWritesRef.current -= 1;
+      writeVersionRef.current += 1;
     }
   }, []);
 

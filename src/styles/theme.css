@@ -578,7 +578,7 @@
   font-size: 12px; color: var(--navy); font-weight: 500; opacity: 0; transition: opacity .12s;
 }
 .sm-stat-card:hover .sm-stat-link { opacity: 1; }
-.sm-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.sm-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; align-items: start; }
 .sm-chart { width: 100%; height: auto; display: block; overflow: visible; }
 .sm-chart-legend { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
 .sm-chart-tip { font-size: 12.5px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; }
@@ -761,3 +761,38 @@
   .sm-user-name { display: none; }
   .sm-card { padding: 14px; }
 }
+
+/* ---------- Responsive & accessibility refinements ---------- */
+
+/* Wide tables and timetable grids scroll inside themselves instead of
+   stretching the whole page sideways on phones. */
+@media (max-width: 760px) {
+  .sm-table, .sm-tt-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sm-topbar { flex-wrap: wrap; gap: 8px; }
+  .sm-user { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .sm-inline-controls { flex-wrap: wrap; }
+  .sm-toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+  .sm-modal-actions { flex-wrap: wrap; }
+}
+
+/* Keyboard users get a visible focus ring on every control, not just form fields. */
+.sm-root button:focus-visible, .sm-root a:focus-visible, .sm-root [tabindex]:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 2px;
+}
+
+/* Disabled buttons should look disabled (several forms disable while saving). */
+.sm-root button:disabled { opacity: .55; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-root * { transition: none !important; animation: none !important; }
+}
+
+/* A <select> otherwise grows to fit its longest <option> and pushes the page wider than the screen. */
+.sm-root select { max-width: 100%; text-overflow: ellipsis; }
+.sm-card { min-width: 0; }
+.sm-card-head > * { max-width: 100%; min-width: 0; }
+.sm-inline-controls { max-width: 100%; }
+.sm-inline-controls > select, .sm-inline-controls > input { min-width: 0; }
+
+/* Keep section navigation reachable while scrolling long lists and tables. */
+.sm-tabs { position: sticky; top: 0; z-index: 20; }

@@ -1,14 +1,21 @@
-import { ManagerApprovals } from "../features/manager/ManagerApprovals";
-import { ManagerLog } from "../features/manager/ManagerLog";
-import { ManagerViews } from "../features/manager/ManagerViews";
-import { AdminViews } from "../features/admin/AdminViews";
-import { TeacherViews } from "../features/teacher/TeacherViews";
-import { ParentViews } from "../features/parent/ParentViews";
-import { ProfilePage } from "../features/profile/ProfilePage";
-import { MessagesTab } from "../features/messages/MessagesTab";
-import { BillingTab } from "../features/billing/BillingTab";
-import { ActivitiesTab } from "../features/activities/ActivitiesTab";
-import { TimetableTab } from "../features/timetable/TimetableTab";
+import { Suspense, lazy } from "react";
+import { LoadingScreen } from "../components/layout/ScreenStates";
+
+/* Each portal is its own chunk, so a parent never downloads the admin or manager
+   code (and vice versa). Shared tabs are loaded on first visit. */
+const lazyNamed = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+
+const ManagerApprovals = lazyNamed(() => import("../features/manager/ManagerApprovals"), "ManagerApprovals");
+const ManagerLog = lazyNamed(() => import("../features/manager/ManagerLog"), "ManagerLog");
+const ManagerViews = lazyNamed(() => import("../features/manager/ManagerViews"), "ManagerViews");
+const AdminViews = lazyNamed(() => import("../features/admin/AdminViews"), "AdminViews");
+const TeacherViews = lazyNamed(() => import("../features/teacher/TeacherViews"), "TeacherViews");
+const ParentViews = lazyNamed(() => import("../features/parent/ParentViews"), "ParentViews");
+const ProfilePage = lazyNamed(() => import("../features/profile/ProfilePage"), "ProfilePage");
+const MessagesTab = lazyNamed(() => import("../features/messages/MessagesTab"), "MessagesTab");
+const BillingTab = lazyNamed(() => import("../features/billing/BillingTab"), "BillingTab");
+const ActivitiesTab = lazyNamed(() => import("../features/activities/ActivitiesTab"), "ActivitiesTab");
+const TimetableTab = lazyNamed(() => import("../features/timetable/TimetableTab"), "TimetableTab");
 
 /* Tabs whose screen is shared across roles (each handles role differences itself). */
 const SHARED_TABS = {
@@ -26,7 +33,15 @@ const ROLE_VIEWS = {
   parent: ParentViews,
 };
 
-export function TabRouter({ tab, setTab, data, persist, user }) {
+export function TabRouter(props) {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <TabRoute {...props} />
+    </Suspense>
+  );
+}
+
+function TabRoute({ tab, setTab, data, persist, user }) {
   if (tab === "approvals" && user.role === "manager") {
     return <ManagerApprovals data={data} persist={persist} user={user} />;
   }

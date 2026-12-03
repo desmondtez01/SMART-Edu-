@@ -190,7 +190,7 @@ export function ParentActivities({ data, persist, user }) {
 
       <Card title={t("act.trips.title")} eyebrow={t("act.trips.eyebrow")} right={KidPicker}>
         <table className="sm-table">
-          <thead><tr><th>Trip</th><th>Date</th><th>Fee</th><th>Your response</th><th></th></tr></thead>
+          <thead><tr><th>{t("act.col.trip")}</th><th>{t("act.col.date")}</th><th>{t("act.col.fee")}</th><th>{t("act.col.response")}</th><th></th></tr></thead>
           <tbody>
             {trips.map((a) => {
               const enr = enrollmentFor(a.id);
@@ -207,33 +207,33 @@ export function ParentActivities({ data, persist, user }) {
                   <td>
                     {locked ? (
                       <span className={`sm-pill sm-pill-${enr.status === "joining" ? "joining" : "notjoining"}`}>
-                        {enr.status === "joining" ? <Check size={11} /> : <X size={11} />} {enr.status === "joining" ? "Joining" : "Not joining"}
+                        {enr.status === "joining" ? <Check size={11} /> : <X size={11} />} {enr.status === "joining" ? t("act.status.joining") : t("act.status.notJoining")}
                       </span>
                     ) : (
                       <select value={currentStatus} onChange={(e) => setTripPending({ ...tripPending, [a.id]: e.target.value })}>
-                        <option value="undecided">Undecided</option>
-                        <option value="joining">Join</option>
-                        <option value="not_joining">Not joining</option>
+                        <option value="undecided">{t("act.status.undecided")}</option>
+                        <option value="joining">{t("act.status.join")}</option>
+                        <option value="not_joining">{t("act.status.notJoining")}</option>
                       </select>
                     )}
                   </td>
                   <td>
                     {locked ? (
-                      <span className="sm-lock-note"><LockKeyhole size={13} /> Confirmed</span>
+                      <span className="sm-lock-note"><LockKeyhole size={13} /> {t("act.confirmed")}</span>
                     ) : (
                       <button className="sm-btn-ghost" style={{ padding: "5px 10px" }} disabled={currentStatus === "undecided"} onClick={() => requestConfirmTrip(a, currentStatus)}>
-                        Confirm
+                        {t("act.confirm")}
                       </button>
                     )}
                   </td>
                 </tr>
               );
             })}
-            {trips.length === 0 && <tr><td colSpan={5}><EmptyState text="No trips have been posted yet." /></td></tr>}
+            {trips.length === 0 && <tr><td colSpan={5}><EmptyState text={t("act.noTrips")} /></td></tr>}
           </tbody>
         </table>
         <p className="sm-subtle" style={{ marginTop: 12 }}>
-          Once you confirm a response, it locks — only the school office can change it after that. If there's a fee, confirming "Join" adds it to Billing automatically.
+          {t("act.lockNote")}
         </p>
       </Card>
 
@@ -241,41 +241,41 @@ export function ParentActivities({ data, persist, user }) {
         <div className="sm-modal-overlay" onClick={() => setConfirmTarget(null)}>
           <div className="sm-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 420 }}>
             <div className="sm-modal-head">
-              <h3>Confirm {confirmTarget.category === "asa" ? "activities" : "response"}</h3>
+              <h3>{confirmTarget.category === "asa" ? t("act.dlg.titleActivities") : t("act.dlg.titleResponse")}</h3>
               <button className="sm-icon-btn" onClick={() => setConfirmTarget(null)}><X size={16} /></button>
             </div>
             <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>
               {confirmTarget.category === "eca" && (
-                <p>{kid?.name} will be enrolled in <strong>{confirmTarget.activities[0].title}</strong> ({termsLabel(confirmTarget.activities[0])}) as their compulsory club.
-                  {confirmTarget.activities[0].fee > 0 && <> A {money(activityTotalFee(confirmTarget.activities[0]))} fee will be added to Billing.</>}
+                <p>{t("act.dlg.eca", { kid: kid?.name, title: confirmTarget.activities[0].title, terms: termsLabel(confirmTarget.activities[0]) })}
+                  {confirmTarget.activities[0].fee > 0 && <> {t("act.dlg.feeAdded", { fee: money(activityTotalFee(confirmTarget.activities[0])) })}</>}
                 </p>
               )}
               {confirmTarget.category === "asa" && (
                 <>
-                  <p>{kid?.name} will join:</p>
+                  <p>{t("act.dlg.asaIntro", { kid: kid?.name })}</p>
                   <ul style={{ margin: "6px 0 10px", paddingLeft: 18 }}>
                     {confirmTarget.activities.map((a) => (
                       <li key={a.id}>{a.title} <span className="sm-subtle">({termsLabel(a)}{a.fee > 0 ? ` · ${feeLabel(a)}` : ""})</span></li>
                     ))}
                   </ul>
                   {totalFeeFor(confirmTarget.activities) > 0 && (
-                    <p>Total added to Billing: <strong>{money(totalFeeFor(confirmTarget.activities))}</strong></p>
+                    <p>{t("act.dlg.total", { total: money(totalFeeFor(confirmTarget.activities)) })}</p>
                   )}
                 </>
               )}
               {confirmTarget.category === "trip" && (
                 <p>
-                  {kid?.name} will be marked as <strong>{confirmTarget.status === "joining" ? "joining" : "not joining"}</strong> <strong>{confirmTarget.activities[0].title}</strong>.
+                  {t(confirmTarget.status === "joining" ? "act.dlg.tripJoin" : "act.dlg.tripSkip", { kid: kid?.name, title: confirmTarget.activities[0].title })}
                   {confirmTarget.status === "joining" && confirmTarget.activities[0].fee > 0 && (
-                    <> A {money(activityTotalFee(confirmTarget.activities[0]))} fee will be added to Billing.</>
+                    <> {t("act.dlg.feeAdded", { fee: money(activityTotalFee(confirmTarget.activities[0])) })}</>
                   )}
                 </p>
               )}
-              <p className="sm-subtle">This can't be changed from the parent portal afterward — you'll need to contact the school office.</p>
+              <p className="sm-subtle">{t("act.dlg.irreversible")}</p>
             </div>
             <div className="sm-modal-actions">
-              <button className="sm-btn-ghost" type="button" onClick={() => setConfirmTarget(null)}>Cancel</button>
-              <button className="sm-btn" type="button" onClick={confirmChoice}><Check size={15} /> Confirm</button>
+              <button className="sm-btn-ghost" type="button" onClick={() => setConfirmTarget(null)}>{t("action.cancel")}</button>
+              <button className="sm-btn" type="button" onClick={confirmChoice}><Check size={15} /> {t("action.confirm")}</button>
             </div>
           </div>
         </div>

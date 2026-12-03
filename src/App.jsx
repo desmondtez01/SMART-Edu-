@@ -11,10 +11,14 @@ import { unreadCountFor } from "./domain/messaging";
 import { ForcePasswordChange } from "./features/auth/ForcePasswordChange";
 import { LoginScreen } from "./features/auth/LoginScreen";
 import { useAuditedPersist } from "./hooks/useAuditedPersist";
+import { useDocumentMeta } from "./hooks/useDocumentMeta";
+import { useEscapeToCloseModal } from "./hooks/useEscapeToCloseModal";
 import { useParentLang } from "./hooks/useParentLang";
 import { useSchoolData } from "./hooks/useSchoolData";
 import { useSession } from "./hooks/useSession";
 import { LangContext, makeT } from "./i18n/LangContext";
+import { LANGUAGES } from "./i18n/languages";
+import { setDateLocale } from "./lib/dates";
 
 export default function App() {
   const { data, status, persist, saveError, dismissSaveError } = useSchoolData();
@@ -22,6 +26,11 @@ export default function App() {
   const [tab, setTab] = useState("overview");
   const [parentLang, setParentLang] = useParentLang();
   const auditedPersist = useAuditedPersist(data, currentUser, persist);
+  useEscapeToCloseModal();
+
+  // Only parents get a translated UI; everyone else is always English.
+  const effectiveLang = currentUser?.role === "parent" ? parentLang : "en";
+  useDocumentMeta({ lang: effectiveLang, role: currentUser?.role, tab });
 
   if (status === "error") {
     return (
@@ -63,9 +72,8 @@ export default function App() {
     );
   }
 
-  // Only parents get a translated UI; everyone else is always English.
-  const effectiveLang = currentUser.role === "parent" ? parentLang : "en";
   const t = makeT(effectiveLang);
+  setDateLocale(LANGUAGES[effectiveLang].dateLocale);
   const unread = unreadCountFor(data, currentUser);
   const pendingApprovals = currentUser.role === "manager" ? pendingRequestCount(data) : 0;
 

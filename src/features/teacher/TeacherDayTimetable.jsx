@@ -7,7 +7,7 @@ import { periodEnd, periodStart, todayDayName } from "../../domain/schedule";
 /* Today's lessons for one teacher, with the current lesson highlighted and the
    next one called out. Re-checks the clock every 30s so "up next" stays honest
    without the teacher having to reload. */
-export function TeacherDayTimetable({ data, user, onGoToTimetable }) {
+export function TeacherDayTimetable({ data, user }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);

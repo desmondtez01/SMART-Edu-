@@ -43,7 +43,6 @@ export function TimetableGenerator({ data, persist, onClose }) {
   const totalPerWeek = plan.reduce((s, r) => s + blocksTotal(r.blocks || []), 0);
   const maxWindow = longestTeachingRun();
 
-  const updateRow = (id, patch) => setPlan(plan.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const removeRow = (id) => setPlan(plan.filter((r) => r.id !== id));
 
   const addBlock = (rowId) => {
