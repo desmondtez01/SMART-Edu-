@@ -75,5 +75,5 @@ export function useRegistry() {
 
   const addSchool = useCallback((school) => commit((r) => ({ ...r, schools: [...r.schools, school] })), [commit]);
 
-  return { registry, status, updateSchool, addSchool };
+  return { registry, status, updateSchool, addSchool, mutate: commit };
 }

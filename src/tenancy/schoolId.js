@@ -1,7 +1,8 @@
 /* School ID rules. Format: SKY-<REGION>-<NNN>, e.g. SKY-KL-001. IDs are matched
    case-insensitively and always stored upper-case. */
 
-export const PLATFORM_ID = "SKY-HQ"; // reserved for the platform (super-admin) console
+/* Reserved so no school can be registered under it (the operator console is not a school). */
+export const PLATFORM_ID = "SKY-HQ";
 
 export const REGION_CODES = [
   { code: "KL", label: "Kuala Lumpur" },
@@ -32,7 +33,7 @@ export function generateSchoolId(existingIds, regionCode = "XX") {
 /** Returns an error message, or "" when the ID is usable. */
 export function validateSchoolId(id, existingIds) {
   if (!id) return "Enter a School ID.";
-  if (id === PLATFORM_ID) return `${PLATFORM_ID} is reserved for the platform console.`;
+  if (id === PLATFORM_ID) return `${PLATFORM_ID} is reserved.`;
   if (!SCHOOL_ID_PATTERN.test(id)) {
     return "Use 4–24 letters, numbers or hyphens (e.g. SKY-KL-001).";
   }

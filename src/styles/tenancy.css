@@ -39,23 +39,13 @@
 
 /* Login: School ID + demo school chips */
 .sm-login-wide { max-width: 760px; }
-.sm-school-found, .sm-school-missing {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px;
   font-size: 12.5px; color: var(--ink-soft);
 }
-.sm-school-found strong { color: var(--ink); }
-.sm-school-missing { color: var(--tone-bad); }
-.sm-school-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 14px; }
-.sm-school-chip {
   display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 8px 10px;
   background: var(--paper); border: 1px solid var(--line); border-radius: 8px; color: var(--ink);
   transition: border-color .12s, box-shadow .12s;
 }
-.sm-school-chip:hover { border-color: var(--ink-soft); }
-.sm-school-chip.is-on { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(31,59,77,0.15); background: #fff; }
-.sm-school-chip-name { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
-.sm-school-chip-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--ink-soft); flex-wrap: wrap; }
-.sm-school-chip-hq { background: #F3F1EA; border-style: dashed; }
 .sm-register-link {
   display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; background: none; border: none;
   color: var(--navy); font-weight: 600; font-size: 13.5px; padding: 4px 6px;
@@ -130,10 +120,6 @@
 .sm-demo-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Support bar */
-.sm-support-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 20px; background: var(--navy); color: #fff; font-size: 12.5px; }
-.sm-support-bar span { flex: 1; min-width: 0; }
-.sm-support-back { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 3px 10px; font-size: 12px; }
-.sm-support-back:hover { background: rgba(255,255,255,0.25); }
 
 /* Platform console */
 .sm-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -153,7 +139,6 @@
   .sm-banners { padding: 10px 12px 0; }
   .sm-sub-banner { flex-wrap: wrap; }
   .sm-gate { padding: 28px 14px 40px; }
-  .sm-support-bar { padding: 7px 12px; }
 }
 
 .sm-plan-card-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; min-height: 22px; }
@@ -162,7 +147,28 @@
 .sm-plan-card.is-featured { border-color: var(--gold); }
 .sm-plan-price span { font-size: 12px; color: var(--ink-soft); font-weight: 400; font-family: 'IBM Plex Sans', sans-serif; }
 @media (max-width: 640px) {
-  .sm-school-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .sm-school-chip { padding: 6px 8px; }
-  .sm-school-chip-meta .sm-mono { font-size: 10px; }
 }
+
+/* Recent School IDs on the login screen */
+.sm-recent { margin: -2px 0 14px; }
+.sm-recent-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 6px; }
+.sm-recent-head span { display: inline-flex; gap: 4px; align-items: center; }
+.sm-recent-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.sm-recent-chip { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); overflow: hidden; }
+.sm-recent-chip.is-on { border-color: var(--navy); background: #fff; }
+.sm-recent-fill { background: none; border: none; padding: 4px 6px 4px 10px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink); }
+.sm-recent-x { background: none; border: none; padding: 0 8px 0 4px; color: var(--ink-soft); display: grid; place-items: center; }
+.sm-recent-x:hover { color: var(--tone-bad); }
+
+/* Operator console */
+.sm-op-tabs { padding: 0 20px; }
+.sm-op-stack { display: grid; gap: 18px; }
+.sm-op-plan { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.sm-op-plan h4 { margin: 0; font-size: 14px; }
+.sm-op-ok, .sm-op-warn { display: flex; gap: 6px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+.sm-op-ok { background: var(--tone-ok-bg); color: var(--tone-ok); }
+.sm-op-warn { background: var(--tone-warn-bg); color: var(--tone-warn); }
+.sm-root textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 12.5px; resize: vertical; }
+.sm-op-stack .sm-field, .sm-op-stack .sm-modal-grid > * { min-width: 0; }
+.sm-op-stack input, .sm-op-stack select, .sm-op-stack textarea { max-width: 100%; min-width: 0; }
+.sm-op-stack .sm-form-row > * { max-width: 100%; }

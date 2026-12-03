@@ -21,7 +21,7 @@ export function RegisterSchoolForm({ registry, onRegistered, onCancel, submitLab
   const [form, setForm] = useState(() => ({
     schoolName: "", centerType: CENTER_TYPES[0], region: "KL",
     schoolId: generateSchoolId(existingIds, "KL"),
-    plan: "trial", billingCycle: "monthly", dataProfile: "sample",
+    plan: "trial", billingCycle: "monthly",
     ownerName: "", ownerEmail: "", username: "", password: "",
   }));
   const [idEdited, setIdEdited] = useState(false);
@@ -111,15 +111,15 @@ export function RegisterSchoolForm({ registry, onRegistered, onCancel, submitLab
       )}
       {errors.plan && <small className="sm-field-error">{errors.plan}</small>}
 
-      <div className="sm-modal-section-label">Administrator account</div>
+      <div className="sm-modal-section-label">Manager account</div>
       <div className="sm-modal-grid">
-        <Field label="Full name" error={errors.ownerName}>
+        <Field label="Your full name" error={errors.ownerName}>
           <input value={form.ownerName} onChange={(e) => set({ ownerName: e.target.value })} autoComplete="name" />
         </Field>
         <Field label="Email (optional)" error={errors.ownerEmail}>
           <input type="email" value={form.ownerEmail} onChange={(e) => set({ ownerEmail: e.target.value })} autoComplete="email" />
         </Field>
-        <Field label="Username" error={errors.username} hint="A linked manager account is created as username.manager">
+        <Field label="Username" error={errors.username} hint="You sign in with this plus your School ID">
           <input value={form.username} onChange={(e) => set({ username: e.target.value })} autoCapitalize="none" autoComplete="username" />
         </Field>
         <Field label="Password" error={errors.password} hint="8+ characters with letters and numbers">
@@ -132,18 +132,11 @@ export function RegisterSchoolForm({ registry, onRegistered, onCancel, submitLab
         </Field>
       </div>
 
-      <div className="sm-modal-section-label">Starting data</div>
-      <div className="sm-reg-data" role="radiogroup" aria-label="Starting data">
-        {[
-          ["sample", "Sample data", "Classes, students, timetable, grades and bills to explore with. Sample staff accounts must set a new password on first sign-in."],
-          ["empty", "Clean workspace", "Start empty — just your account. Create classes, teachers and students yourself."],
-        ].map(([value, title, desc]) => (
-          <button key={value} type="button" role="radio" aria-checked={form.dataProfile === value} className={`sm-reg-plan ${form.dataProfile === value ? "is-on" : ""}`} onClick={() => set({ dataProfile: value })}>
-            <strong>{title}</strong>
-            <small>{desc}</small>
-          </button>
-        ))}
-      </div>
+      <p className="sm-subtle" style={{ marginTop: 16 }}>
+        Your workspace starts empty with one Manager account (you). From there you add administrators,
+        teachers, parents and students yourself. Want to look around first? You can load demo sample data
+        later from the Manager overview.
+      </p>
 
       {formError && <div className="sm-auth-error" style={{ marginTop: 12 }}><AlertCircle size={14} /> {formError}</div>}
       <div className="sm-modal-actions">

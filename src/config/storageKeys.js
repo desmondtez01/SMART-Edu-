@@ -5,8 +5,11 @@ export const NAMESPACE = "skyschool";
 
 export const REGISTRY_KEY = `${NAMESPACE}:registry`;
 export const tenantDataKey = (schoolId) => `${NAMESPACE}:tenant:${schoolId}:data`;
+/* One restore point per school, written by operator data migrations before they apply. */
+export const tenantBackupKey = (schoolId) => `${NAMESPACE}:tenant:${schoolId}:backup`;
 
 /* Per-browser (not shared) keys. */
 export const SESSION_KEY = `${NAMESPACE}:session`;
-export const LAST_SCHOOL_KEY = `${NAMESPACE}:last-school`;
+export const OPERATOR_SESSION_KEY = `${NAMESPACE}:operator-session`;
+export const RECENT_SCHOOLS_KEY = `${NAMESPACE}:recent-school-ids`;
 export const LANG_KEY = `${NAMESPACE}:parent-lang`;

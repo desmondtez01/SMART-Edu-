@@ -88,7 +88,11 @@ export function checkSeat(school, data, kind) {
   };
 }
 
-export const hasFeature = (school, feature) => planHasFeature(school.plan, feature);
+/* A per-school operator override (school.featureOverrides[feature] = true|false) wins over the plan. */
+export function hasFeature(school, feature) {
+  const override = school.featureOverrides?.[feature];
+  return typeof override === "boolean" ? override : planHasFeature(school.plan, feature);
+}
 
 /* ---- Registry patches. Each returns the fields to merge into the school record. ---- */
 

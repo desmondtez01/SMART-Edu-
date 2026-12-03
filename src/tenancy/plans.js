@@ -15,7 +15,7 @@ export const PLANS = {
     tagline: `${TRIAL_DAYS} days of every Growth feature — no card needed`,
     price: { monthly: 0, yearly: 0 },
     limits: { students: 25, staff: 10 },
-    features: ["core", "timetable", "billing", "activities"],
+    features: ["core", "timetable", "billing", "messaging", "activities"],
     highlights: ["Up to 25 students", "Up to 10 teachers", "All Growth features"],
   },
   starter: {
@@ -23,7 +23,7 @@ export const PLANS = {
     tagline: "For small centers getting organised",
     price: { monthly: 29, yearly: 290 },
     limits: { students: 50, staff: 10 },
-    features: ["core", "timetable", "billing"],
+    features: ["core", "timetable", "billing", "messaging"],
     highlights: ["Up to 50 students", "Up to 10 teachers", "Attendance, grades, timetable & billing", "No Activities module"],
   },
   growth: {
@@ -31,7 +31,7 @@ export const PLANS = {
     tagline: "Most popular — everything a growing school needs",
     price: { monthly: 79, yearly: 790 },
     limits: { students: 300, staff: 50 },
-    features: ["core", "timetable", "billing", "activities"],
+    features: ["core", "timetable", "billing", "messaging", "activities"],
     highlights: ["Up to 300 students", "Up to 50 teachers", "Activities, clubs & trips", "Parent portal in 4 languages"],
   },
   enterprise: {
@@ -39,7 +39,7 @@ export const PLANS = {
     tagline: "For large schools and multi-site operators",
     price: { monthly: 199, yearly: 1990 },
     limits: { students: 2000, staff: 500 },
-    features: ["core", "timetable", "billing", "activities"],
+    features: ["core", "timetable", "billing", "messaging", "activities"],
     highlights: ["Up to 2,000 students", "Up to 500 teachers", "Everything in Growth", "Priority support"],
   },
 };
@@ -54,8 +54,15 @@ export const STATUS_META = {
 export const SUBSCRIPTION_STATUSES = Object.keys(STATUS_META);
 
 /* Tabs that belong to a gated feature. Anything not listed is part of the core plan. */
-export const FEATURE_BY_TAB = { activities: "activities" };
-export const FEATURE_LABELS = { activities: "Activities, clubs & trips" };
+export const FEATURE_BY_TAB = { activities: "activities", timetable: "timetable", billing: "billing", messages: "messaging" };
+export const FEATURE_LABELS = {
+  activities: "Activities, clubs & trips",
+  timetable: "Timetable",
+  billing: "Billing",
+  messaging: "Messages",
+};
+/* Features an operator can switch on/off per school, overriding the plan (see hasFeature). */
+export const TOGGLEABLE_FEATURES = ["activities", "timetable", "billing", "messaging"];
 
 export const planHasFeature = (plan, feature) => !!PLANS[plan]?.features.includes(feature);
 

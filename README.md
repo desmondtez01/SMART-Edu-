@@ -13,8 +13,11 @@ npm run lint
 
 ## Trying it
 
-Sign in with **School ID + username + password**. On the login screen every demo school is one click
-(or open `/?school=SKY-KL-001` to prefill the ID).
+There is **no public school directory**. Type your School ID on the login screen; the only shortcuts shown are
+School IDs *this browser has already signed in to* (removable via ✕ or "Clear all"). Every failed sign-in shows the
+same message, so the form never reveals whether a School ID or user exists. `/?school=SKY-KL-001` prefills the ID.
+
+Seeded demo schools (not shown in the app — listed here for testing):
 
 | School ID | Center | Plan / state | What it shows |
 |---|---|---|---|
@@ -25,16 +28,33 @@ Sign in with **School ID + username + password**. On the login screen every demo
 | `SKY-IP-005` | Riverside College | Growth · **expired** | Renewal gate |
 | `SKY-MK-006` | Summit Prep Centre | Starter · **suspended** | Suspended gate |
 | `SKY-BK-007` | Cedar Hill Language Centre | Growth · past due | Payment-overdue banner |
-| `SKY-HQ` | Platform console | — | Operator view of all schools |
 
-All demo schools share these logins: `priya.nair`/`admin123` (admin), `grace.okoro`/`admin123` (manager),
-`james.carter`/`teach123` (teacher), `fatima.khan`/`parent123` (parent). Platform: `platform.admin`/`skyadmin123`.
+Demo schools share these logins: `priya.nair`/`admin123` (admin), `grace.okoro`/`admin123` (manager),
+`james.carter`/`teach123` (teacher), `fatima.khan`/`parent123` (parent).
 
-- **Isolation:** post an announcement in `SKY-KL-001`, sign in to `SKY-SG-002` — it isn't there (different students too).
-- **Gates:** sign in to `SKY-IP-005` or `SKY-MK-006` as admin → renewal/upgrade screen; pick a plan ("Activate plan", demo checkout, no payment) to restore access. Teachers/parents only see "contact your administrator".
-- **Register a new center:** login screen → *Register a new school or center* (or the platform console → *Register center*). Auto-generated ID (`SKY-<region>-NNN`, editable), plan or 14-day trial, sample data or a clean workspace, then *Open my workspace*.
-- **Platform console (`SKY-HQ`):** stats, search/filter, open any school as support (banner + *Back to console*), manage plan/status/limits, renew, suspend, reactivate.
-- **Demo tools:** on a demo school, Admin/Manager → *Subscription* has buttons to jump it into trial/near-expiry/overdue/expired/suspended.
+- **Membership:** accounts belong to one school. `mia.mgr` of school B signing in with School ID A gets
+  *"Invalid credentials or this account is not registered under this School ID."*
+- **Register a center:** *Register a new school or center* on the login screen. You get **one Manager account**
+  and an empty workspace — no admin/teacher/parent/student accounts exist yet.
+- **Build your school as Manager:** Admins tab (invite administrators), Teachers, Parents, Students, Classes. New
+  accounts get a temporary password and must choose their own at first sign-in. Admins can do the same for
+  teachers/parents/students. Everything is written to your School ID only.
+- **Demo data (opt-in):** on an *empty* school's Manager overview, **Load Demo Sample Data** adds classes, students,
+  timetable, grades, bills and demo admin/teacher/parent logins (shown before you confirm).
+- **Operator console:** open **`/#/operator`** (not linked anywhere in the school UI) and sign in with
+  `platform.admin` / `skyadmin123`. Sections:
+  - *Schools & controls* — status (`trialing`/`active`/`past_due`/`suspended`/`expired`), plan, billing cycle, valid-until,
+    student/teacher limits, per-school feature overrides (Activities, Timetable, Billing, Messages), renew/suspend/reactivate, register a center.
+  - *Data migration* — export a school as JSON (or one collection as CSV); import JSON/CSV into a target school with
+    schema + `schoolId` validation, optional field-rename mapping, merge/replace modes, conflict policy, a
+    preview of adds/updates/skips/removes **before** anything is written, an automatic restore point, and "copy from another school" with re-assignment.
+  - *Password resets* — pick a School ID, pick any account (incl. the manager), issue a temporary password (they must
+    change it at next sign-in).
+  - *Audit trail* — every operator action (never the passwords).
+- **Gates:** `SKY-IP-005` / `SKY-MK-006` as admin show the renewal screen; "Activate plan" is a demo checkout.
+
+**Server-side requirements are in [`LOCAL_AUTH_NOTES.md`](LOCAL_AUTH_NOTES.md)** — everything here is client-side
+and is not a security boundary yet.
 
 ## Multi-tenant architecture
 
@@ -47,7 +67,9 @@ All demo schools share these logins: `priya.nair`/`admin123` (admin), `grace.oko
 | Current tenant for components (`useTenant()`) | `src/tenancy/TenantContext.jsx` |
 | Storage keys (single source) | `src/config/storageKeys.js` |
 | Persistence boundaries | `src/services/registryRepository.js` (schools), `tenantRepository.js` (one school's data) |
-| Auth boundary | `src/services/authService.js` |
+| Auth boundary (membership check, generic errors, operator sign-in) | `src/services/authService.js` |
+| Recent School IDs (per device) | `src/services/recentSchools.js` |
+| Operator tools | `src/features/operator/`, `src/services/operatorService.js`, `src/services/migrationService.js` |
 | Registration | `src/services/onboardingService.js` |
 
 Data is partitioned **per School ID** (`skyschool:tenant:<schoolId>:data`), every record is stamped with
@@ -57,7 +79,7 @@ Data is partitioned **per School ID** (`skyschool:tenant:<schoolId>:data`), ever
 **Moving to Supabase:** `schools` table ← registry; add `school_id` to every tenant table and enable RLS with
 `school_id = (auth.jwt() ->> 'school_id')::text`; implement `tenantRepository`/`registryRepository`/`authService`
 against it (signatures are the boundary); evaluate subscriptions server-side (`evaluateSubscription` ports 1:1).
-Demo-only pieces to drop: `data/demoSchools.js`, `tenantSeed.js`, the demo checkout, support-session shortcut.
+Demo-only pieces to drop: `data/demoSchools.js`, `tenantSeed.js`, the demo checkout and the operator seed login.
 
 ## Layout
 
