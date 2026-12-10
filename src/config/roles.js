@@ -57,6 +57,11 @@ export const TABS_BY_ROLE = {
   ],
 };
 
+/* Plain labels for every page, used where a list of pages is shown (access settings). */
+export const DEFAULT_TAB_LABELS = Object.fromEntries(
+  Object.values(TABS_BY_ROLE).flat().map((t) => [t.id, t.label])
+);
+
 export const PORTALS = {
   manager: {
     label: "Manager",

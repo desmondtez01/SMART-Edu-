@@ -262,7 +262,7 @@ export function AdminGradesTab({ data, persist, user }) {
       </Card>
 
       <Card title="Results" eyebrow="Admin · Search by student">
-        <AdminGradesView data={data} />
+        <AdminGradesView data={data} user={user} persist={persist} />
       </Card>
 
       {scoringAssessmentId && (

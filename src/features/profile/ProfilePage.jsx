@@ -6,6 +6,7 @@ import { useT } from "../../i18n/LangContext";
 import { LEGAL } from "../../config/legal";
 import { removeAccount } from "../../domain/accounts";
 import { hashPassword } from "../../lib/crypto";
+import { SignaturePad } from "../signing/SignaturePad";
 
 /* Self-service profile for every role: view/edit personal details and change
    the password. Password changes require the current password, enforce a
@@ -147,6 +148,19 @@ export function ProfilePage({ user, data, persist, onBack, onProfileSaved, onAcc
           <button className="sm-btn" onClick={saveDetails} disabled={savingDetails}><Check size={15} /> {t("profile.save")}</button>
         </div>
       </Card>
+
+      {!isParent && (
+        <Card title="E-signature" eyebrow="Used to sign reports, invoices and payslips">
+          {user.signature?.image && (
+            <div style={{ marginBottom: 12 }}>
+              <img src={user.signature.image} alt="Your saved signature" style={{ maxWidth: 260, background: "#fff", border: "1px solid var(--line)", borderRadius: 8, padding: 6 }} />
+              <div className="sm-subtle" style={{ fontSize: 12 }}>Saved {new Date(user.signature.savedAt).toLocaleDateString()}. Draw a new one below to replace it.</div>
+            </div>
+          )}
+          <p className="sm-subtle" style={{ marginTop: 0 }}>Your signature is only applied when you open a document, read it to the end and confirm with your password.</p>
+          <SignaturePad onSave={(image, method) => persist({ ...data, users: data.users.map((u) => (u.id === user.id ? { ...u, signature: { image, method, savedAt: new Date().toISOString() } } : u)) })} />
+        </Card>
+      )}
 
       <Card title={t("profile.security")} eyebrow={t("profile.changePassword")}>
         <div className="sm-modal-grid" style={{ gridTemplateColumns: "1fr" }}>

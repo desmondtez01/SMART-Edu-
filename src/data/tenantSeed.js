@@ -76,6 +76,7 @@ export function buildEmptyTenantData(school, owner) {
     settings: [],
     payrollEmployees: [],
     payrollRuns: [],
+    signatures: [],
   };
   data.users = owner ? [managerAccount(owner)] : [];
   return data;

@@ -15,6 +15,7 @@ export const AUDITED_COLLECTIONS = {
   staff: { label: "Staff record", name: (x) => x.name },
   payrollEmployees: { label: "Payroll employee", name: (x) => x.name },
   payrollRuns: { label: "Payroll run", name: (x) => x.month },
+  signatures: { label: "E-signature", name: (x) => `${x.docType} signed by ${x.signerName}` },
   settings: { label: "Setting", name: (x) => x.id },
 };
 

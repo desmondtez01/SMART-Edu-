@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
-import { TABS_BY_ROLE } from "../../config/roles";
+import { tabsForUser } from "../../domain/access";
 import { useT } from "../../i18n/LangContext";
 import { TRANSLATIONS } from "../../i18n/translations";
 
-export function NavTabs({ role, tab, setTab, unread, approvals }) {
+export function NavTabs({ user, tab, setTab, unread, approvals }) {
   const { t } = useT();
   const navRef = useRef(null);
 
@@ -13,10 +13,11 @@ export function NavTabs({ role, tab, setTab, unread, approvals }) {
     navRef.current?.querySelector(".is-active")?.scrollIntoView?.({ inline: "center", block: "nearest" });
   }, [tab]);
 
+  const role = user.role;
   const label = (item) => (role === "parent" && TRANSLATIONS.en[`nav.${item.id}`]) ? t(`nav.${item.id}`) : item.label;
   return (
     <nav className="sm-tabs" ref={navRef} aria-label="Sections">
-      {TABS_BY_ROLE[role].map((item) => {
+      {tabsForUser(user).map((item) => {
         const Icon = item.icon;
         const badge = item.id === "messages" ? unread : item.id === "approvals" ? approvals : 0;
         return (

@@ -9,7 +9,7 @@ import { useTenant } from "../../tenancy/TenantContext";
 
 /* Read-only results browser for admins: find a student, see their complete
    record, and print a report card. Admins can look but never enter scores. */
-export function AdminGradesView({ data, restrictSubjects }) {
+export function AdminGradesView({ data, restrictSubjects, user, persist }) {
   const { hasFeature } = useTenant();
   const [q, setQ] = useState("");
   const [studentId, setStudentId] = useState("");
@@ -178,6 +178,8 @@ export function AdminGradesView({ data, restrictSubjects }) {
 
       {reportCard && (
         <ReportCard
+          user={user}
+          persist={persist}
           data={data}
           student={reportCard.student}
           term={reportCard.term}

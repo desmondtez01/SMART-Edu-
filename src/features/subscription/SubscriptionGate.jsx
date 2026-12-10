@@ -5,12 +5,12 @@ import { useTenant } from "../../tenancy/TenantContext";
 import { PlanPicker } from "./PlanPicker";
 
 /* Full-screen block shown when a school's subscription is suspended or expired.
-   Heads of the school (admin/manager) can renew/upgrade right here; everyone else is told
+   Heads of the school (the Manager) can renew/upgrade right here; everyone else is told
    to contact their school. Nothing from the workspace renders behind it. */
 export function SubscriptionGate({ user, onSignOut }) {
   const { school, subscription, usage, actions } = useTenant();
   const expired = subscription.status === "expired";
-  const canManage = user.role === "admin" || user.role === "manager";
+  const canManage = user.role === "manager";
   const Icon = expired ? Clock3 : Ban;
 
   return (
@@ -39,7 +39,7 @@ export function SubscriptionGate({ user, onSignOut }) {
         </>
       ) : (
         <div className="sm-gate-contact">
-          Please contact your school administrator — they can renew the subscription to restore access.
+          Please contact your school Manager — they can renew the subscription to restore access.
         </div>
       )}
 

@@ -183,3 +183,11 @@ html.sm-native input, html.sm-native textarea { -webkit-user-select: text; user-
 .sm-topbar { padding-top: max(14px, env(safe-area-inset-top)); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
 .sm-login, .sm-gate, .sm-main { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 @media (max-width: 640px) { input, select, textarea { font-size: 16px; } } /* stops iOS zoom-on-focus */
+
+/* E-signature panel (on-screen only; the printed document never includes it) */
+.sm-sign-panel {
+  margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--paper-raised); font-size: 13px;
+}
+.sm-sign-panel strong { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.sm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }

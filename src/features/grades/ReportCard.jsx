@@ -3,8 +3,10 @@ import { useTenant } from "../../tenancy/TenantContext";
 import { FileText, School, X } from "lucide-react";
 import { ASSESSMENT_TYPES } from "../../config/academics";
 import { gradeLetter } from "../../domain/assessments";
+import { signatureFor } from "../../domain/signatures";
+import { SignatureLine, SignaturePanel, useFingerprint, useReadGate } from "../signing/SignaturePanel";
 
-export function ReportCard({ data, student, term, rows, onClose }) {
+export function ReportCard({ data, student, term, rows, onClose, user, persist }) {
   const { schoolName } = useTenant();
   const cls = data.classes.find((c) => student.classIds.includes(c.id));
   const guardians = student.parentIds
@@ -15,6 +17,12 @@ export function ReportCard({ data, student, term, rows, onClose }) {
     ? Math.round(rows.reduce((s, r) => s + (r.g.score / r.assessment.max) * 100, 0) / rows.length)
     : 0;
   const today = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+
+  const docKey = `reportCard:${student.id}:${term}`;
+  const fingerprint = useFingerprint({ student: student.id, term, rows: rows.map(({ g, assessment }) => [assessment.id, assessment.title, assessment.max, g.score]) });
+  const gate = useReadGate();
+  const teacherSig = signatureFor(data, docKey, "teacher");
+  const headSig = signatureFor(data, docKey, "head");
 
   // Escape hatch on the overlay itself, so Esc closes it like any other modal.
   useEffect(() => {
@@ -86,8 +94,8 @@ export function ReportCard({ data, student, term, rows, onClose }) {
           </div>
 
           <div className="sm-report-signs">
-            <div><div className="sm-report-line" />Class teacher</div>
-            <div><div className="sm-report-line" />Head of school</div>
+            <SignatureLine sig={teacherSig} fingerprint={fingerprint} label="Class teacher" />
+            <SignatureLine sig={headSig} fingerprint={fingerprint} label="Head of school" />
             <div><div className="sm-report-line" />Parent / Guardian</div>
           </div>
 
@@ -97,6 +105,11 @@ export function ReportCard({ data, student, term, rows, onClose }) {
           </p>
           <p className="sm-report-note sm-report-brand">Issued via SKYschool · {schoolName}</p>
         </div>
+        <div ref={gate.endRef} aria-hidden="true" style={{ height: 1 }} />
+        {user && persist && ["teacher", "head"].map((slot) => (
+          <SignaturePanel key={slot} data={data} persist={persist} user={user} docType="reportCard" docKey={docKey} slot={slot}
+            slotLabel={slot === "teacher" ? "Class teacher" : "Head of school"} fingerprint={fingerprint} read={gate.read} />
+        ))}
       </div>
     </div>
   );

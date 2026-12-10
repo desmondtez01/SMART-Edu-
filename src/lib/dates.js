@@ -21,3 +21,10 @@ export function timeAgo(iso) {
   if (hrs < 24) return `${hrs}h ago`;
   return fmtDate(iso.slice(0, 10));
 }
+
+/** Local clock time ("09:42") from an ISO timestamp; "—" for records made before times were captured. */
+export const fmtTime = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+};

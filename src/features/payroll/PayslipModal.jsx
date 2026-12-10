@@ -2,12 +2,17 @@ import { useEffect } from "react";
 import { FileText, School, X } from "lucide-react";
 import { useTenant } from "../../tenancy/TenantContext";
 import { moneyIn } from "../../lib/format";
+import { signatureFor } from "../../domain/signatures";
+import { SignatureLine, SignaturePanel, useFingerprint, useReadGate } from "../signing/SignaturePanel";
 
 const monthLabel = (m) => new Date(`${m}-01T00:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "long" });
 
 /* Printable payslip. Reuses the report-card print layout, so "Print / Save as PDF" prints only this. */
-export function PayslipModal({ slip, month, employee, onClose }) {
+export function PayslipModal({ slip, month, employee, onClose, data, persist, user }) {
   const { schoolName } = useTenant();
+  const docKey = `payslip:${month}:${slip.employeeId}`;
+  const fingerprint = useFingerprint({ month, slip });
+  const gate = useReadGate();
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -57,9 +62,16 @@ export function PayslipModal({ slip, month, employee, onClose }) {
               <tr><td>EIS (employer)</td><td className="c mono">{moneyIn(slip.eisEmployer)}</td></tr>
             </tbody>
           </table>
+          <div className="sm-report-signs" style={{ gridTemplateColumns: "1fr", maxWidth: 260, marginTop: 30 }}>
+            <SignatureLine sig={signatureFor(data || {}, docKey, "authoriser")} fingerprint={fingerprint} label="Authorised by" />
+          </div>
           <p className="sm-report-note">Computer-generated payslip. Statutory amounts are estimates from the school's configured rates — verify against current KWSP, PERKESO and LHDN schedules.</p>
           <p className="sm-report-note sm-report-brand">Issued via SKYschool · {schoolName}</p>
         </div>
+        <div ref={gate.endRef} aria-hidden="true" style={{ height: 1 }} />
+        {data && persist && user && (
+          <SignaturePanel data={data} persist={persist} user={user} docType="payslip" docKey={docKey} slot="authoriser" slotLabel="Authorised by" fingerprint={fingerprint} read={gate.read} />
+        )}
       </div>
     </div>
   );

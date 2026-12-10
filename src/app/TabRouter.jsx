@@ -3,6 +3,8 @@ import { LoadingScreen } from "../components/layout/ScreenStates";
 import { UpgradePrompt } from "../features/subscription/UpgradePrompt";
 import { FEATURE_BY_TAB } from "../tenancy/plans";
 import { useTenant } from "../tenancy/TenantContext";
+import { canManagePlan, canOpenTab } from "../domain/access";
+import { Card } from "../components/ui/Card";
 
 /* Each portal is its own chunk, so a parent never downloads the admin or manager
    code (and vice versa). Shared tabs are loaded on first visit. */
@@ -54,7 +56,10 @@ export function TabRouter(props) {
 function TabRoute({ tab, setTab, data, persist, user, onSignOut }) {
   const { hasFeature } = useTenant();
   const isHead = user.role === "admin" || user.role === "manager";
-  if (tab === "subscription" && isHead) return <SubscriptionPage />;
+  if (!canOpenTab(user, tab)) {
+    return <Card title="No access" eyebrow="Restricted page"><p className="sm-subtle">You don't have access to this page. Ask your school Manager if you need it.</p></Card>;
+  }
+  if (tab === "subscription") return <SubscriptionPage readOnly={!canManagePlan(user)} />;
   if (tab === "payroll" && !isHead) return null;
   const feature = FEATURE_BY_TAB[tab];
   if (feature && !hasFeature(feature)) {

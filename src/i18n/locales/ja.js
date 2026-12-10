@@ -17,6 +17,7 @@ export default {
     "att.eyebrow": "保護者 · 履歴",
     "att.date": "日付",
     "att.class": "クラス",
+    "att.time": "記録時刻",
     "att.status": "状態",
     "att.none": "出欠の記録はまだありません。",
     "status.present": "出席",

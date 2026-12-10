@@ -5,7 +5,7 @@ import { useTenant } from "../../tenancy/TenantContext";
    teachers and parents shouldn't be shown billing information. */
 export function SubscriptionBanner({ user, onOpenSubscription }) {
   const { subscription, usage } = useTenant();
-  if (user.role !== "admin" && user.role !== "manager") return null;
+  if (user.role !== "manager") return null;
 
   const notices = [];
   if (subscription.banner) notices.push({ key: "sub", ...subscription.banner });

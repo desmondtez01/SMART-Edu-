@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, FileText, Plus, Save, Trash2, X } from "lucide-react";
 import { useDeleteGuard } from "../../components/DeleteGuard";
 import { Card } from "../../components/ui/Card";
@@ -6,6 +6,7 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { DEFAULT_RATES, SETTINGS_RATES_ID, buildPayrollRun, computePayslip, getRates, validateEmployee } from "../../domain/payroll";
 import { moneyIn } from "../../lib/format";
 import { uid } from "../../lib/ids";
+import { employeesNeedingSetup, syncPayrollEmployees } from "../../domain/payrollSync";
 import { PayslipModal } from "./PayslipModal";
 
 const SECTIONS = [["employees", "Employees"], ["run", "Run payroll"], ["history", "History"], ["rates", "Statutory rates"]];
@@ -13,13 +14,27 @@ const thisMonth = () => new Date().toISOString().slice(0, 7);
 const blankEmployee = () => ({ name: "", position: "", icNo: "", epfNo: "", socsoNo: "", taxNo: "", basicSalary: "", allowances: [], deductions: [], married: false, children: 0, epfApplies: true, socsoApplies: true, eisApplies: true, pcbApplies: true, pcbOverride: "", active: true });
 
 /* Staff payroll (Advanced plan). Manager/Admin only — salary data is never exposed to teachers or parents. */
-export function PayrollTab({ data, persist }) {
+export function PayrollTab({ data, persist, user }) {
   const [section, setSection] = useState("employees");
   const rates = useMemo(() => getRates(data), [data]);
   const employees = data.payrollEmployees || [];
   const runs = data.payrollRuns || [];
+  const pending = employeesNeedingSetup(data);
+
+  // Existing schools (and staff added before Payroll was switched on) get their records on first open.
+  useEffect(() => {
+    const synced = syncPayrollEmployees(data);
+    if (synced !== data) persist(synced);
+  }, [data, persist]);
+
   return (
     <>
+      {pending.length > 0 && (
+        <div className="sm-auth-error" role="alert" style={{ marginBottom: 14 }}>
+          <AlertCircle size={14} /> {pending.length} staff member{pending.length === 1 ? "" : "s"} still need payroll set up: {pending.map((e) => e.name).join(", ")}.
+          {section !== "employees" && <button className="sm-link-btn" type="button" onClick={() => setSection("employees")}> Set up now</button>}
+        </div>
+      )}
       <div className="sm-inline-controls" role="tablist" style={{ marginBottom: 14, flexWrap: "wrap" }}>
         {SECTIONS.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={section === id} className={section === id ? "sm-btn" : "sm-btn-ghost"} onClick={() => setSection(id)}>{label}</button>
@@ -27,7 +42,7 @@ export function PayrollTab({ data, persist }) {
       </div>
       {section === "employees" && <Employees data={data} persist={persist} employees={employees} rates={rates} />}
       {section === "run" && <RunPayroll data={data} persist={persist} employees={employees} rates={rates} runs={runs} onDone={() => setSection("history")} />}
-      {section === "history" && <History runs={runs} employees={employees} />}
+      {section === "history" && <History runs={runs} employees={employees} data={data} persist={persist} user={user} />}
       {section === "rates" && <Rates data={data} persist={persist} rates={rates} />}
     </>
   );
@@ -41,7 +56,7 @@ function Employees({ data, persist, employees, rates }) {
   const save = () => {
     const err = validateEmployee(form);
     if (err) { setError(err); return; }
-    const rec = { ...form, basicSalary: Number(form.basicSalary), children: Number(form.children) || 0, name: form.name.trim() };
+    const rec = { ...form, needsSetup: false, basicSalary: Number(form.basicSalary), children: Number(form.children) || 0, name: form.name.trim() };
     const list = rec.id ? employees.map((e) => (e.id === rec.id ? rec : e)) : [...employees, { ...rec, id: uid("pe") }];
     persist({ ...data, payrollEmployees: list });
     setForm(null); setError("");
@@ -59,12 +74,12 @@ function Employees({ data, persist, employees, rates }) {
               const slip = computePayslip(e, rates);
               return (
                 <tr key={e.id}>
-                  <td><button className="sm-link-btn" onClick={() => { setForm({ ...e, pcbOverride: e.pcbOverride ?? "" }); setError(""); }}>{e.name}</button></td>
+                  <td><button className="sm-link-btn" onClick={() => { setForm({ ...e, pcbOverride: e.pcbOverride ?? "" }); setError(""); }}>{e.name}</button>{(e.userId || e.staffId) && <span className="sm-subtle"> · linked</span>}</td>
                   <td>{e.position || "—"}</td>
                   <td className="sm-mono">{moneyIn(e.basicSalary)}</td>
                   <td className="sm-mono">{moneyIn(slip.net)}</td>
-                  <td>{e.active === false ? "Inactive" : "Active"}</td>
-                  <td><button className="sm-icon-btn" aria-label={`Delete ${e.name}`} onClick={() => requestDelete({ label: `employee "${e.name}"`, detail: "Past payslips are kept in history.", onConfirm: () => remove(e.id) })}><Trash2 size={15} /></button></td>
+                  <td>{e.needsSetup ? <span className="sm-tag">Needs setup</span> : e.active === false ? "Inactive" : "Active"}</td>
+                  <td>{!(e.userId || e.staffId) && <button className="sm-icon-btn" aria-label={`Delete ${e.name}`} onClick={() => requestDelete({ label: `employee "${e.name}"`, detail: "Past payslips are kept in history.", onConfirm: () => remove(e.id) })}><Trash2 size={15} /></button>}</td>
                 </tr>
               );
             })}
@@ -122,6 +137,7 @@ function RunPayroll({ data, persist, employees, rates, runs, onDone }) {
   const [month, setMonth] = useState(thisMonth());
   const [extras, setExtras] = useState({});
   const active = employees.filter((e) => e.active !== false);
+  const unfinished = active.filter((e) => e.needsSetup);
   const existing = runs.find((r) => r.month === month);
   const setExtra = (id, k, v) => setExtras((x) => ({ ...x, [id]: { ...x[id], [k]: v } }));
   const preview = active.map((e) => computePayslip(e, rates, extras[e.id] || {}));
@@ -155,12 +171,13 @@ function RunPayroll({ data, persist, employees, rates, runs, onDone }) {
         </tbody>
         {active.length > 0 && <tfoot><tr><td colSpan={4}><strong>Totals</strong></td><td className="sm-mono">{moneyIn(total("gross"))}</td><td className="sm-mono">{moneyIn(total("totalDeductions"))}</td><td className="sm-mono"><strong>{moneyIn(total("net"))}</strong></td></tr></tfoot>}
       </table>
-      <div className="sm-modal-actions"><button className="sm-btn" disabled={active.length === 0 || !month} onClick={finalise}><Save size={15} /> Finalise payroll</button></div>
+      {unfinished.length > 0 && <div className="sm-auth-error"><AlertCircle size={14} /> Finish payroll setup for {unfinished.map((e) => e.name).join(", ")} before running payroll.</div>}
+      <div className="sm-modal-actions"><button className="sm-btn" disabled={active.length === 0 || !month || unfinished.length > 0} onClick={finalise}><Save size={15} /> Finalise payroll</button></div>
     </Card>
   );
 }
 
-function History({ runs, employees }) {
+function History({ runs, employees, data, persist, user }) {
   const [open, setOpen] = useState(runs[0]?.id || "");
   const [slipView, setSlipView] = useState(null);
   const run = runs.find((r) => r.id === open);
@@ -198,7 +215,7 @@ function History({ runs, employees }) {
           </table>
         </Card>
       )}
-      {slipView && <PayslipModal slip={slipView.slip} month={slipView.month} employee={employees.find((e) => e.id === slipView.slip.employeeId)} onClose={() => setSlipView(null)} />}
+      {slipView && <PayslipModal data={data} persist={persist} user={user} slip={slipView.slip} month={slipView.month} employee={employees.find((e) => e.id === slipView.slip.employeeId)} onClose={() => setSlipView(null)} />}
     </>
   );
 }

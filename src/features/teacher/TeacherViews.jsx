@@ -27,9 +27,9 @@ export function TeacherViews({ tab, data, persist, user, setTab }) {
     const existing = data.attendance.find((a) => a.studentId === studentId && a.classId === activeClass && a.date === attDate);
     let next;
     if (existing) {
-      next = data.attendance.map((a) => (a.id === existing.id ? { ...a, status } : a));
+      next = data.attendance.map((a) => (a.id === existing.id ? { ...a, status, takenAt: new Date().toISOString(), takenBy: user.id } : a));
     } else {
-      next = [...data.attendance, { id: uid("a"), studentId, classId: activeClass, date: attDate, status }];
+      next = [...data.attendance, { id: uid("a"), studentId, classId: activeClass, date: attDate, status, takenAt: new Date().toISOString(), takenBy: user.id }];
     }
     persist({ ...data, attendance: next });
   };
@@ -382,7 +382,7 @@ export function TeacherViews({ tab, data, persist, user, setTab }) {
       </Card>
 
       <Card title="Results" eyebrow="Teacher · Search by student">
-        <AdminGradesView data={data} restrictSubjects={mySubjects} />
+        <AdminGradesView data={data} restrictSubjects={mySubjects} user={user} persist={persist} />
       </Card>
     </>
     );

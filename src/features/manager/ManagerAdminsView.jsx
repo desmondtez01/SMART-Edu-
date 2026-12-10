@@ -8,6 +8,8 @@ import { suggestUsername, validateTempPassword, validateUsername } from "../../d
 import { hashPassword } from "../../lib/crypto";
 import { uid } from "../../lib/ids";
 import { generateTempPassword } from "../../lib/passwords";
+import { DEPARTMENTS } from "../../domain/access";
+import { AccessModal } from "./AccessModal";
 
 const BLANK = { firstName: "", lastName: "", email: "", username: "", tempPassword: "" };
 
@@ -19,6 +21,7 @@ export function ManagerAdminsView({ data, persist }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState(null);
+  const [accessFor, setAccessFor] = useState(null);
 
   const admins = data.users.filter((u) => u.role === "admin");
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
@@ -59,7 +62,11 @@ export function ManagerAdminsView({ data, persist }) {
     onConfirm: () => persist({ ...data, users: data.users.filter((u) => u.id !== a.id) }),
   });
 
+  const teachers = data.users.filter((u) => u.role === "teacher");
+  const toggleSub = (t) => persist({ ...data, users: data.users.map((u) => (u.id === t.id ? { ...u, access: { ...(u.access || {}), grants: u.access?.grants?.includes("subscription") ? [] : ["subscription"] } } : u)) });
+
   return (
+    <>
     <Card title="Administrators" eyebrow="Manager · Accounts" right={<button className="sm-btn" type="button" onClick={open}><Plus size={15} /> Add administrator</button>}>
       <p className="sm-subtle" style={{ marginTop: -4, marginBottom: 12 }}>
         Administrators run day-to-day operations: they add teachers, parents and students and manage classes. They can only
@@ -69,15 +76,16 @@ export function ManagerAdminsView({ data, persist }) {
         <EmptyState text="No administrators yet — you can add one, or manage everything yourself from the Manager tabs." />
       ) : (
         <table className="sm-table">
-          <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Department</th><th>Username</th><th>Email</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {admins.map((a) => (
               <tr key={a.id}>
                 <td>{a.name}</td>
+                <td>{DEPARTMENTS[a.access?.department]?.label || "Full administrator"}</td>
                 <td className="sm-mono">{a.username}</td>
                 <td>{a.email || <span className="sm-subtle">—</span>}</td>
                 <td>{a.mustChangePassword ? <span className="sm-tag">Invite pending</span> : <span className="sm-tag sm-tag-exam">Active</span>}</td>
-                <td className="sm-row-actions"><button className="sm-icon-btn" type="button" onClick={() => remove(a)} title="Remove"><Trash2 size={15} /></button></td>
+                <td className="sm-row-actions"><button className="sm-btn-ghost" type="button" onClick={() => setAccessFor(a)}>Page access</button> <button className="sm-icon-btn" type="button" onClick={() => remove(a)} title="Remove"><Trash2 size={15} /></button></td>
               </tr>
             ))}
           </tbody>
@@ -122,6 +130,24 @@ export function ManagerAdminsView({ data, persist }) {
           </div>
         </div>
       )}
+      {accessFor && (
+        <AccessModal
+          admin={accessFor}
+          onClose={() => setAccessFor(null)}
+          onSave={(access) => { persist({ ...data, users: data.users.map((u) => (u.id === accessFor.id ? { ...u, access } : u)) }); setAccessFor(null); }}
+        />
+      )}
     </Card>
+    {teachers.length > 0 && (
+      <Card title="Teacher access" eyebrow="Manager · Subscription page">
+        <p className="sm-subtle" style={{ marginTop: -4 }}>Only you see the Subscription page by default. Tick a teacher to let them view it (they can't change the plan).</p>
+        {teachers.map((t) => (
+          <label key={t.id} className="sm-check" style={{ display: "flex", padding: "4px 0" }}>
+            <input type="checkbox" checked={!!t.access?.grants?.includes("subscription")} onChange={() => toggleSub(t)} /> {t.name}
+          </label>
+        ))}
+      </Card>
+    )}
+    </>
   );
 }
