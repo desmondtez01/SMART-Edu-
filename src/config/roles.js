@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, CalendarDays, ClipboardList, CreditCard, GraduationCap, KeyRound, Megaphone, MessageCircle, ScrollText, ShieldCheck, Sparkles, UserCog, UserCircle2, Users, Wallet } from "lucide-react";
+import { Banknote, BookOpen, CalendarCheck, CalendarDays, ClipboardList, CreditCard, GraduationCap, KeyRound, Megaphone, MessageCircle, ScrollText, ShieldCheck, Sparkles, UserCog, UserCircle2, Users, Wallet } from "lucide-react";
 
 export const ROLE_META = {
   platform: { label: "Platform", color: "var(--ink)" },
@@ -17,6 +17,7 @@ export const TABS_BY_ROLE = {
     { id: "classes", label: "Classes", icon: BookOpen },
     { id: "staff", label: "Staff", icon: Users },
     { id: "admins", label: "Admins", icon: UserCog },
+    { id: "payroll", label: "Payroll", icon: Banknote },
     { id: "approvals", label: "Approvals", icon: ShieldCheck },
     { id: "log", label: "Log", icon: ScrollText },
     { id: "subscription", label: "Subscription", icon: CreditCard },
@@ -33,6 +34,7 @@ export const TABS_BY_ROLE = {
     { id: "billing", label: "Billing", icon: Wallet },
     { id: "messages", label: "Messages", icon: MessageCircle },
     { id: "announcements", label: "Announcements", icon: Megaphone },
+    { id: "payroll", label: "Payroll", icon: Banknote },
     { id: "subscription", label: "Subscription", icon: CreditCard },
   ],
   teacher: [

@@ -19,11 +19,13 @@ const MessagesTab = lazyNamed(() => import("../features/messages/MessagesTab"), 
 const BillingTab = lazyNamed(() => import("../features/billing/BillingTab"), "BillingTab");
 const ActivitiesTab = lazyNamed(() => import("../features/activities/ActivitiesTab"), "ActivitiesTab");
 const SubscriptionPage = lazyNamed(() => import("../features/subscription/SubscriptionPage"), "SubscriptionPage");
+const PayrollTab = lazyNamed(() => import("../features/payroll/PayrollTab"), "PayrollTab");
 const TimetableTab = lazyNamed(() => import("../features/timetable/TimetableTab"), "TimetableTab");
 
 /* Tabs whose screen is shared across roles (each handles role differences itself). */
 const SHARED_TABS = {
   messages: MessagesTab,
+  payroll: PayrollTab,
   billing: BillingTab,
   activities: ActivitiesTab,
   timetable: TimetableTab,
@@ -53,6 +55,7 @@ function TabRoute({ tab, setTab, data, persist, user, onSignOut }) {
   const { hasFeature } = useTenant();
   const isHead = user.role === "admin" || user.role === "manager";
   if (tab === "subscription" && isHead) return <SubscriptionPage />;
+  if (tab === "payroll" && !isHead) return null;
   const feature = FEATURE_BY_TAB[tab];
   if (feature && !hasFeature(feature)) {
     return <UpgradePrompt feature={feature} user={user} onOpenSubscription={() => setTab("subscription")} />;

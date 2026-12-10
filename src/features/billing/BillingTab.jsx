@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircle, Calendar, Check, Clock3, DollarSign, Plus, Trash2, X } from "lucide-react";
+import { AlertCircle, Calendar, Check, Clock3, DollarSign, FileText, Plus, Trash2, X } from "lucide-react";
 import { useDeleteGuard } from "../../components/DeleteGuard";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
@@ -8,10 +8,18 @@ import { useT } from "../../i18n/LangContext";
 import { fmtDate, todayISO } from "../../lib/dates";
 import { money } from "../../lib/format";
 import { uid } from "../../lib/ids";
+import { useTenant } from "../../tenancy/TenantContext";
+import { getProfile, nextInvoiceNo } from "../../domain/einvoice";
+import { EinvoiceCell, EinvoiceSettings } from "./EinvoicePanel";
+import { InvoiceModal } from "./InvoiceModal";
 
 export function BillingTab({ data, persist, user }) {
   const { t } = useT();
   const { requestDelete } = useDeleteGuard();
+  const { hasFeature } = useTenant();
+  const invoicing = hasFeature("billingInvoice"); // Pro and above
+  const einvoicing = hasFeature("einvoice");      // Advanced
+  const [invoiceBillId, setInvoiceBillId] = useState(null);
   const [showNewBill, setShowNewBill] = useState(false);
   const [billForm, setBillForm] = useState({ studentId: "", description: "", amount: "", dueDate: todayISO() });
   const [billError, setBillError] = useState("");
@@ -46,6 +54,14 @@ export function BillingTab({ data, persist, user }) {
     });
   };
 
+  const patchBill = (id, patch) => persist({ ...data, bills: bills.map((b) => (b.id === id ? { ...b, ...patch } : b)) });
+  const issueInvoice = (id) => patchBill(id, { invoiceNo: nextInvoiceNo(bills), issuedDate: todayISO() });
+  const invoiceBill = bills.find((b) => b.id === invoiceBillId);
+  const invoiceParts = invoiceBill && {
+    student: data.students.find((s) => s.id === invoiceBill.studentId),
+    guardian: data.users.find((u) => data.students.find((s) => s.id === invoiceBill.studentId)?.parentIds?.includes(u.id)),
+  };
+
   const removeBill = (id) => {
     persist({ ...data, bills: bills.filter((b) => b.id !== id) });
   };
@@ -68,7 +84,7 @@ export function BillingTab({ data, persist, user }) {
           right={<button className="sm-btn" onClick={() => setShowNewBill(true)}><Plus size={15} /> New bill</button>}
         >
           <table className="sm-table">
-            <thead><tr><th>Student</th><th>Description</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Student</th><th>Description</th><th>Amount</th><th>Due</th><th>Status</th>{invoicing && <th>Invoice</th>}{einvoicing && <th>e-Invoice</th>}<th></th></tr></thead>
             <tbody>
               {sorted.map((b) => {
                 const student = data.students.find((s) => s.id === b.studentId);
@@ -83,14 +99,25 @@ export function BillingTab({ data, persist, user }) {
                         {b.status === "paid" ? <Check size={11} /> : <Clock3 size={11} />} {b.status}
                       </button>
                     </td>
+                    {invoicing && (
+                      <td>
+                        {b.invoiceNo
+                          ? <button className="sm-link-btn" onClick={() => setInvoiceBillId(b.id)}>{b.invoiceNo}</button>
+                          : <button className="sm-btn-ghost" onClick={() => issueInvoice(b.id)}><FileText size={13} /> Issue</button>}
+                      </td>
+                    )}
+                    {einvoicing && <td><EinvoiceCell data={data} bill={b} onChange={(patch) => patchBill(b.id, patch)} /></td>}
                     <td><button className="sm-icon-btn" onClick={() => requestDelete({ label: `bill "${b.description}"`, detail: `${student?.name || "Unknown student"} · ${money(b.amount)}`, onConfirm: () => removeBill(b.id) })}><Trash2 size={15} /></button></td>
                   </tr>
                 );
               })}
-              {sorted.length === 0 && <tr><td colSpan={6}><EmptyState text="No bills yet. Click \u201cNew bill\u201d to create one." /></td></tr>}
+              {sorted.length === 0 && <tr><td colSpan={6 + (invoicing ? 1 : 0) + (einvoicing ? 1 : 0)}><EmptyState text="No bills yet. Click \u201cNew bill\u201d to create one." /></td></tr>}
             </tbody>
           </table>
         </Card>
+
+        {einvoicing && <EinvoiceSettings data={data} persist={persist} />}
+        {invoiceBill && <InvoiceModal bill={invoiceBill} {...invoiceParts} profile={getProfile(data)} onClose={() => setInvoiceBillId(null)} />}
 
         {showNewBill && (
           <div className="sm-modal-overlay" onClick={() => setShowNewBill(false)}>
@@ -147,7 +174,7 @@ export function BillingTab({ data, persist, user }) {
       </div>
       <Card title={t("billing.titlePlain")} eyebrow={t("billing.eyebrow")}>
         <table className="sm-table">
-          <thead><tr><th>{t("att.class")}</th><th>{t("billing.description")}</th><th>{t("billing.amount")}</th><th>{t("billing.due")}</th><th>{t("billing.status")}</th></tr></thead>
+          <thead><tr><th>{t("att.class")}</th><th>{t("billing.description")}</th><th>{t("billing.amount")}</th><th>{t("billing.due")}</th><th>{t("billing.status")}</th>{invoicing && <th></th>}</tr></thead>
           <tbody>
             {sorted.map((b) => {
               const student = data.students.find((s) => s.id === b.studentId);
@@ -158,13 +185,15 @@ export function BillingTab({ data, persist, user }) {
                   <td className="sm-mono">{money(b.amount)}</td>
                   <td className="sm-mono">{fmtDate(b.dueDate)}</td>
                   <td><StatusPill status={b.status === "paid" ? "present" : "absent"} label={b.status === "paid" ? t("billing.paid") : t("billing.unpaid")} /></td>
+                  {invoicing && <td>{b.invoiceNo && <button className="sm-btn-ghost" onClick={() => setInvoiceBillId(b.id)}><FileText size={13} /> {b.invoiceNo}</button>}</td>}
                 </tr>
               );
             })}
-            {sorted.length === 0 && <tr><td colSpan={5}><EmptyState text={t("billing.none")} /></td></tr>}
+            {sorted.length === 0 && <tr><td colSpan={invoicing ? 6 : 5}><EmptyState text={t("billing.none")} /></td></tr>}
           </tbody>
         </table>
       </Card>
+      {invoiceBill && myBills.includes(invoiceBill) && <InvoiceModal bill={invoiceBill} {...invoiceParts} profile={getProfile(data)} onClose={() => setInvoiceBillId(null)} />}
     </>
   );
 }

@@ -34,7 +34,7 @@ export function evaluateSubscription(school, today = todayISO()) {
       banner = {
         tone: daysLeft <= 3 ? "bad" : "info",
         title: daysLeft <= 0 ? "Your free trial ends today" : `Free trial — ${plural(daysLeft)} left`,
-        message: `Full Growth features until ${until}. Choose a plan to keep your data and access.`,
+        message: `Full Pro features until ${until}. Choose a plan to keep your data and access.`,
         cta: "Choose a plan",
       };
     } else if (status === "past_due") {

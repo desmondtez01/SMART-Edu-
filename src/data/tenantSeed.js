@@ -73,6 +73,9 @@ export function buildEmptyTenantData(school, owner) {
       "Term 3": { start: `${year}-08-24`, end: `${year}-11-20` },
     },
     staff: [],
+    settings: [],
+    payrollEmployees: [],
+    payrollRuns: [],
   };
   data.users = owner ? [managerAccount(owner)] : [];
   return data;

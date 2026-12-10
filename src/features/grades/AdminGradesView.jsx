@@ -4,10 +4,13 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { ASSESSMENT_TERMS, ASSESSMENT_TYPES } from "../../config/academics";
 import { gradeYear, studentYearOptions } from "../../domain/students";
 import { ReportCard } from "./ReportCard";
+import { LockedButton } from "../subscription/LockedButton";
+import { useTenant } from "../../tenancy/TenantContext";
 
 /* Read-only results browser for admins: find a student, see their complete
    record, and print a report card. Admins can look but never enter scores. */
 export function AdminGradesView({ data, restrictSubjects }) {
+  const { hasFeature } = useTenant();
   const [q, setQ] = useState("");
   const [studentId, setStudentId] = useState("");
   const [yearFilter, setYearFilter] = useState("all");
@@ -140,9 +143,13 @@ export function AdminGradesView({ data, restrictSubjects }) {
                       <h4>{term}</h4>
                       <div className="sm-inline-controls">
                         <span className="sm-subtle">Average: <strong>{avg}%</strong></span>
-                        <button className="sm-btn-ghost" onClick={() => setReportCard({ student, term: `${term} · Year ${y}`, rows })}>
-                          <FileText size={14} /> Report card
-                        </button>
+                        {hasFeature("reportCards") ? (
+                          <button className="sm-btn-ghost" onClick={() => setReportCard({ student, term: `${term} · Year ${y}`, rows })}>
+                            <FileText size={14} /> Report card
+                          </button>
+                        ) : (
+                          <LockedButton feature="reportCards">Report card</LockedButton>
+                        )}
                       </div>
                     </div>
                     <table className="sm-table">

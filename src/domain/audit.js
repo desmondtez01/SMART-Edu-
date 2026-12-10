@@ -13,6 +13,9 @@ export const AUDITED_COLLECTIONS = {
   subjectPlan: { label: "Subject plan", name: (x) => x.name },
   changeRequests: { label: "Change request", name: (x) => `${x.type} change` },
   staff: { label: "Staff record", name: (x) => x.name },
+  payrollEmployees: { label: "Payroll employee", name: (x) => x.name },
+  payrollRuns: { label: "Payroll run", name: (x) => x.month },
+  settings: { label: "Setting", name: (x) => x.id },
 };
 
 // Collections deliberately NOT audited to avoid noise (chat messages, the log itself).

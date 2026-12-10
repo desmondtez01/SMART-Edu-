@@ -14,9 +14,11 @@ import { useT } from "../../i18n/LangContext";
 import { TRANSLATIONS } from "../../i18n/translations";
 import { fmtDate, todayISO } from "../../lib/dates";
 import { money } from "../../lib/format";
+import { useTenant } from "../../tenancy/TenantContext";
 
 export function ParentViews({ tab, data, user, setTab }) {
   const { t } = useT();
+  const { hasFeature } = useTenant();
   const myKids = data.students.filter((s) => s.parentIds.includes(user.id));
   const [activeKid, setActiveKid] = useState(myKids[0]?.id || "");
   const [profileKid, setProfileKid] = useState(null);
@@ -308,9 +310,11 @@ export function ParentViews({ tab, data, user, setTab }) {
                 <h4>{term}</h4>
                 <div className="sm-inline-controls">
                   <span className="sm-subtle">{t("grades.average")}: <strong>{totalPct}%</strong></span>
-                  <button className="sm-btn-ghost" onClick={() => setReportCard({ student: kid, term, rows })}>
-                    <FileText size={14} /> {t("grades.reportCard")}
-                  </button>
+                  {hasFeature("reportCards") && (
+                    <button className="sm-btn-ghost" onClick={() => setReportCard({ student: kid, term, rows })}>
+                      <FileText size={14} /> {t("grades.reportCard")}
+                    </button>
+                  )}
                 </div>
               </div>
               <table className="sm-table">
