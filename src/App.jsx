@@ -29,7 +29,8 @@ import { isNativeApp } from "./platform/native";
 import { isMember } from "./services/authService";
 import { TenantProvider } from "./tenancy/TenantContext";
 import { TenantView } from "./tenancy/TenantView";
-import { renewPatch } from "./tenancy/subscription";
+import { hasFeature, renewPatch } from "./tenancy/subscription";
+import { syncPayrollEmployees } from "./domain/payrollSync";
 
 /* The operator console is its own chunk — school users never download it. */
 const OperatorConsole = lazy(() => import("./features/operator/OperatorConsole").then((m) => ({ default: m.OperatorConsole })));
@@ -72,7 +73,12 @@ export default function App() {
   // Membership: the session's user must exist in THIS school's data and carry this school's ID.
   const sessionUser = data && school ? data.users.find((u) => u.id === session?.userId) ?? null : null;
   const currentUser = isMember(sessionUser, school) ? sessionUser : null;
-  const auditedPersist = useAuditedPersist(data, currentUser, persist);
+  const basePersist = useAuditedPersist(data, currentUser, persist);
+  // Schools with Payroll keep a payroll record for every staff member automatically.
+  const auditedPersist = useCallback(
+    (next) => basePersist(school && hasFeature(school, "payroll") ? syncPayrollEmployees(next) : next),
+    [basePersist, school]
+  );
 
   // A stored session that points at a school/account that no longer exists is dropped.
   const sessionOrphaned =
@@ -163,7 +169,7 @@ export default function App() {
               <TopBar user={currentUser} onLogout={endSession} onOpenProfile={() => setTab("profile")} />
               <SubscriptionBanner user={currentUser} onOpenSubscription={() => setTab("subscription")} />
               <SaveErrorBanner message={saveError} onDismiss={dismissSaveError} />
-              <NavTabs role={currentUser.role} tab={tab} setTab={setTab} unread={unread} approvals={pendingApprovals} />
+              <NavTabs user={currentUser} tab={tab} setTab={setTab} unread={unread} approvals={pendingApprovals} />
               <MessageAlert data={data} user={currentUser} onOpen={() => setTab("messages")} active={tab === "messages"} />
               <main className="sm-main">
                 <TabRouter tab={tab} setTab={setTab} data={data} persist={auditedPersist} user={currentUser} onSignOut={endSession} />

@@ -44,7 +44,7 @@ function DemoTools({ school, patch }) {
   );
 }
 
-export function SubscriptionPage() {
+export function SubscriptionPage({ readOnly = false }) {
   const { school, subscription, usage, actions } = useTenant();
   const meta = PLANS[school.plan];
   const rows = [
@@ -67,11 +67,17 @@ export function SubscriptionPage() {
         <UsageBar label="Teachers" used={usage.staff} limit={usage.staffLimit} />
       </Card>
 
-      <Card title={school.plan === "trial" ? "Choose a plan" : "Change or renew your plan"} eyebrow="Plans">
-        <PlanPicker school={school} usage={usage} onChoose={actions.renew} />
-      </Card>
+      {readOnly ? (
+        <Card title="Plan changes" eyebrow="View only">
+          <p className="sm-subtle" style={{ margin: 0 }}>You can view the subscription, but only the school Manager can change or renew the plan.</p>
+        </Card>
+      ) : (
+        <Card title={school.plan === "trial" ? "Choose a plan" : "Change or renew your plan"} eyebrow="Plans">
+          <PlanPicker school={school} usage={usage} onChoose={actions.renew} />
+        </Card>
+      )}
 
-      {school.demo && !isNativeApp() && <DemoTools school={school} patch={actions.patch} />}
+      {!readOnly && school.demo && !isNativeApp() && <DemoTools school={school} patch={actions.patch} />}
     </>
   );
 }

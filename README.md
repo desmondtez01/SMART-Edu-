@@ -153,3 +153,10 @@ The single source of truth is `src/tenancy/plans.js`; per-school operator overri
 | Activities, clubs & trips | – | ✓ | ✓ |
 
 Payroll rates are editable estimates — verify against KWSP, PERKESO and LHDN before paying staff.
+
+## Page access, e-signatures and payroll links
+
+- **Page access:** the Manager opens *Admins → Page access* to give an administrator a department (Front desk, Finance, Academic office, Custom) and tick which pages they may open. The Subscription page is Manager-only unless granted (view-only) to an admin or a teacher.
+- **Payroll links to staff:** with the Advanced plan, every teacher, administrator, manager and office-staff record automatically gets a payroll record (flagged *Needs setup*). A payroll run can't be finalised until all are set up, so nobody is missed.
+- **E-signatures:** staff save a drawn/typed signature in *Profile*. To sign a report card, payslip or invoice they must scroll to the end, wait a few seconds, tick "I have read this document" and confirm their password. A signature is bound to the document's content; if it changes afterwards the signature shows as void.
+- These rules run in the browser. Server-side enforcement and certified digital signatures come with the Supabase stage (`STORE_LAUNCH.md`).

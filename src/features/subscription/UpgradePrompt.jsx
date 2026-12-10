@@ -8,7 +8,7 @@ export function UpgradePrompt({ feature, user, onOpenSubscription }) {
   const { subscription, school } = useTenant();
   const disabledByOperator = planHasFeature(school.plan, feature);
   const needed = cheapestPlanWith(feature);
-  const canManage = user.role === "admin" || user.role === "manager";
+  const canManage = user.role === "manager";
   return (
     <Card title={FEATURE_LABELS[feature] || "This feature"} eyebrow="Not included in your plan">
       <div className="sm-locked">
@@ -24,7 +24,7 @@ export function UpgradePrompt({ feature, user, onOpenSubscription }) {
         {disabledByOperator ? null : canManage ? (
           <button className="sm-btn" type="button" onClick={onOpenSubscription}>See plans</button>
         ) : (
-          <span className="sm-subtle">Ask your school administrator to upgrade the plan.</span>
+          <span className="sm-subtle">Ask your school Manager to upgrade the plan.</span>
         )}
       </div>
     </Card>

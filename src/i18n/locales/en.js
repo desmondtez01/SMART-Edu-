@@ -17,6 +17,7 @@ export default {
     "att.eyebrow": "Parent · History",
     "att.date": "Date",
     "att.class": "Class",
+    "att.time": "Time taken",
     "att.status": "Status",
     "att.none": "No attendance records yet.",
     "status.present": "Present",

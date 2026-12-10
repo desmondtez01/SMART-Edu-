@@ -17,6 +17,7 @@ export default {
     "att.eyebrow": "家长 · 历史记录",
     "att.date": "日期",
     "att.class": "班级",
+    "att.time": "记录时间",
     "att.status": "状态",
     "att.none": "暂无考勤记录。",
     "status.present": "出勤",

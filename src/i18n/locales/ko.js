@@ -17,6 +17,7 @@ export default {
     "att.eyebrow": "학부모 · 기록",
     "att.date": "날짜",
     "att.class": "수업",
+    "att.time": "기록 시간",
     "att.status": "상태",
     "att.none": "출결 기록이 없습니다.",
     "status.present": "출석",

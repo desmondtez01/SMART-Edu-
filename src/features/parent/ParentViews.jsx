@@ -14,6 +14,7 @@ import { useT } from "../../i18n/LangContext";
 import { TRANSLATIONS } from "../../i18n/translations";
 import { fmtDate, todayISO } from "../../lib/dates";
 import { money } from "../../lib/format";
+import { fmtTime } from "../../lib/dates";
 import { useTenant } from "../../tenancy/TenantContext";
 
 export function ParentViews({ tab, data, user, setTab }) {
@@ -215,12 +216,12 @@ export function ParentViews({ tab, data, user, setTab }) {
           }
         >
           <table className="sm-table">
-            <thead><tr><th>{t("att.date")}</th><th>{t("att.class")}</th><th>{t("att.status")}</th></tr></thead>
+            <thead><tr><th>{t("att.date")}</th><th>{t("att.time")}</th><th>{t("att.status")}</th></tr></thead>
             <tbody>
               {recent.map((r) => (
                 <tr key={r.id}>
                   <td className="sm-mono">{fmtDate(r.date)}</td>
-                  <td>{data.classes.find((c) => c.id === r.classId)?.name}</td>
+                  <td className="sm-mono">{fmtTime(r.takenAt)}</td>
                   <td><StatusPill status={r.status} label={TRANSLATIONS.en[`status.${r.status}`] ? t(`status.${r.status}`) : undefined} /></td>
                 </tr>
               ))}
@@ -237,12 +238,12 @@ export function ParentViews({ tab, data, user, setTab }) {
     return (
       <Card title={t("att.title", { name: kid?.name })} eyebrow={t("att.eyebrow")} right={KidPicker}>
         <table className="sm-table">
-          <thead><tr><th>{t("att.date")}</th><th>{t("att.class")}</th><th>{t("att.status")}</th></tr></thead>
+          <thead><tr><th>{t("att.date")}</th><th>{t("att.time")}</th><th>{t("att.status")}</th></tr></thead>
           <tbody>
             {records.map((r) => (
               <tr key={r.id}>
                 <td className="sm-mono">{fmtDate(r.date)}</td>
-                <td>{data.classes.find((c) => c.id === r.classId)?.name}</td>
+                <td className="sm-mono">{fmtTime(r.takenAt)}</td>
                 <td><StatusPill status={r.status} label={TRANSLATIONS.en[`status.${r.status}`] ? t(`status.${r.status}`) : undefined} /></td>
               </tr>
             ))}

@@ -117,7 +117,7 @@ export function BillingTab({ data, persist, user }) {
         </Card>
 
         {einvoicing && <EinvoiceSettings data={data} persist={persist} />}
-        {invoiceBill && <InvoiceModal bill={invoiceBill} {...invoiceParts} profile={getProfile(data)} onClose={() => setInvoiceBillId(null)} />}
+        {invoiceBill && <InvoiceModal data={data} persist={persist} user={user} bill={invoiceBill} {...invoiceParts} profile={getProfile(data)} onClose={() => setInvoiceBillId(null)} />}
 
         {showNewBill && (
           <div className="sm-modal-overlay" onClick={() => setShowNewBill(false)}>
@@ -193,7 +193,7 @@ export function BillingTab({ data, persist, user }) {
           </tbody>
         </table>
       </Card>
-      {invoiceBill && myBills.includes(invoiceBill) && <InvoiceModal bill={invoiceBill} {...invoiceParts} profile={getProfile(data)} onClose={() => setInvoiceBillId(null)} />}
+      {invoiceBill && myBills.includes(invoiceBill) && <InvoiceModal data={data} bill={invoiceBill} {...invoiceParts} profile={getProfile(data)} onClose={() => setInvoiceBillId(null)} />}
     </>
   );
 }
