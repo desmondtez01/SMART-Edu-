@@ -5,8 +5,11 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { DAYS, PERIODS } from "../../config/academics";
 import { TimetableGenerator } from "./TimetableGenerator";
 import { uid } from "../../lib/ids";
+import { LockedButton } from "../subscription/LockedButton";
+import { useTenant } from "../../tenancy/TenantContext";
 
 export function AdminTimetable({ data, persist }) {
+  const { hasFeature } = useTenant();
   const sortedClasses = [...data.classes].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
   const [classId, setClassId] = useState(sortedClasses[0]?.id || "");
   const [editingSlot, setEditingSlot] = useState(null); // { day, periodId }
@@ -60,7 +63,9 @@ export function AdminTimetable({ data, persist }) {
       eyebrow="Admin · Weekly schedule"
       right={
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button className="sm-btn" onClick={() => setShowGenerator(true)}><Wand2 size={14} /> Auto-generate</button>
+          {hasFeature("timetableGenerator")
+            ? <button className="sm-btn" onClick={() => setShowGenerator(true)}><Wand2 size={14} /> Auto-generate</button>
+            : <LockedButton feature="timetableGenerator" className="sm-btn-ghost">Auto-generate</LockedButton>}
           <select value={classId} onChange={(e) => setClassId(e.target.value)}>
             {sortedClasses.map((c) => <option key={c.id} value={c.id}>Year {c.year} — {c.name}</option>)}
           </select>
@@ -147,7 +152,7 @@ export function AdminTimetable({ data, persist }) {
         </div>
       )}
 
-      {showGenerator && <TimetableGenerator data={data} persist={persist} onClose={() => setShowGenerator(false)} />}
+      {showGenerator && hasFeature("timetableGenerator") && <TimetableGenerator data={data} persist={persist} onClose={() => setShowGenerator(false)} />}
     </Card>
   );
 }

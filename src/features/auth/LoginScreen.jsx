@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, Building2, Eye, EyeOff, History, KeyRound, Lock, Plus, UserCircle2, X } from "lucide-react";
 import { Wordmark } from "../../components/ui/Wordmark";
+import { LEGAL } from "../../config/legal";
+import { isNativeApp, WEB_URL } from "../../platform/native";
 import { signIn } from "../../services/authService";
 import { recentSchools } from "../../services/recentSchools";
 import { normalizeSchoolId } from "../../tenancy/schoolId";
@@ -112,7 +114,18 @@ export function LoginScreen({ initialSchoolId = "", onSignedIn, onRegister, regi
       </form>
 
       <div className="sm-login-footer">
-        <button className="sm-register-link" type="button" onClick={onRegister}><Plus size={14} /> Register a new school or center</button>
+        {isNativeApp() ? (
+          <p className="sm-subtle" style={{ textAlign: "center", maxWidth: 320 }}>
+            New school or center? Register on the SKYschool website ({WEB_URL.replace(/^https?:\/\//, "")}), then sign in here with your School ID.
+          </p>
+        ) : (
+          <button className="sm-register-link" type="button" onClick={onRegister}><Plus size={14} /> Register a new school or center</button>
+        )}
+        <div className="sm-legal-links">
+          <a href={LEGAL.privacyUrl} target="_blank" rel="noopener noreferrer">Privacy</a>
+          <a href={LEGAL.termsUrl} target="_blank" rel="noopener noreferrer">Terms</a>
+          <a href={`mailto:${LEGAL.supportEmail}`}>Support</a>
+        </div>
       </div>
     </div>
   );

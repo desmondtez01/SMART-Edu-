@@ -2,11 +2,25 @@ import { useState } from "react";
 import { Check, Lock, ShieldCheck, X } from "lucide-react";
 import { PlanBadge } from "../../components/ui/PlanBadge";
 import { money } from "../../lib/format";
+import { isNativeApp, WEB_URL } from "../../platform/native";
 import { BILLING_CYCLES, PAID_PLANS, PLANS, PLAN_ORDER } from "../../tenancy/plans";
 
 /* Plan chooser with a demo checkout. Used by the Subscription page and the renewal gate.
    Choosing a plan calls onChoose({ plan, billingCycle }); no real payment is taken. */
-export function PlanPicker({ school, usage, onChoose }) {
+export function PlanPicker(props) {
+  // Store apps don't sell plans (Apple/Google billing rules): point to the website instead.
+  if (isNativeApp()) {
+    return (
+      <div className="sm-locked">
+        <p>Plans and billing are managed on the SKYschool website. Sign in there with your School ID to renew or change plan; access in this app updates automatically.</p>
+        <a className="sm-btn" href={WEB_URL} target="_blank" rel="noopener noreferrer">Open {WEB_URL.replace(/^https?:\/\//, "")}</a>
+      </div>
+    );
+  }
+  return <PlanPickerInner {...props} />;
+}
+
+function PlanPickerInner({ school, usage, onChoose }) {
   const [cycle, setCycle] = useState(school.billingCycle || "monthly");
   const [pending, setPending] = useState(null);
   const [busy, setBusy] = useState(false);

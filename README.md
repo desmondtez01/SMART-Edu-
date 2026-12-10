@@ -21,13 +21,13 @@ Seeded demo schools (not shown in the app — listed here for testing):
 
 | School ID | Center | Plan / state | What it shows |
 |---|---|---|---|
-| `SKY-KL-001` | Bright Horizon Academy (School) | Enterprise · active | Full-featured baseline |
-| `SKY-SG-002` | Orchard Tuition Centre | Growth · active, renews in 9 days | Renewal-window banner |
-| `SKY-PG-003` | Little Sparks Enrichment Hub | Starter · active | Seat limit reached (3/3), Activities locked |
+| `SKY-KL-001` | Bright Horizon Academy (School) | Advanced · active | Full-featured baseline |
+| `SKY-SG-002` | Orchard Tuition Centre | Pro · active, renews in 9 days | Renewal-window banner |
+| `SKY-PG-003` | Little Sparks Enrichment Hub | Basic · active | Seat limit reached (3/3), Pro+ features locked |
 | `SKY-JB-004` | Maple Grove Learning Centre | Trial · 9 days left | Trial banner |
-| `SKY-IP-005` | Riverside College | Growth · **expired** | Renewal gate |
-| `SKY-MK-006` | Summit Prep Centre | Starter · **suspended** | Suspended gate |
-| `SKY-BK-007` | Cedar Hill Language Centre | Growth · past due | Payment-overdue banner |
+| `SKY-IP-005` | Riverside College | Pro · **expired** | Renewal gate |
+| `SKY-MK-006` | Summit Prep Centre | Basic · **suspended** | Suspended gate |
+| `SKY-BK-007` | Cedar Hill Language Centre | Pro · past due | Payment-overdue banner |
 
 Demo schools share these logins: `priya.nair`/`admin123` (admin), `grace.okoro`/`admin123` (manager),
 `james.carter`/`teach123` (teacher), `fatima.khan`/`parent123` (parent).
@@ -52,6 +52,8 @@ Demo schools share these logins: `priya.nair`/`admin123` (admin), `grace.okoro`/
     change it at next sign-in).
   - *Audit trail* — every operator action (never the passwords).
 - **Gates:** `SKY-IP-005` / `SKY-MK-006` as admin show the renewal screen; "Activate plan" is a demo checkout.
+
+**Launching on the web / App Store / Google Play: see [`STORE_LAUNCH.md`](STORE_LAUNCH.md)** (Capacitor setup, Supabase schema + RLS, store checklist, and what is still to do).
 
 **Server-side requirements are in [`LOCAL_AUTH_NOTES.md`](LOCAL_AUTH_NOTES.md)** — everything here is client-side
 and is not a security boundary yet.
@@ -134,3 +136,20 @@ These are inherent to a client-only prototype and need a backend, not more refac
 - Demo schools and credentials are displayed on the login screen; remove with the seed data.
 
 Suggested backend path (e.g. Supabase/Postgres): normalise `SEED` into tables (users, students, classes, grades, bills, conversations/messages, audit_log …), use real auth + row-level security per role, implement `schoolRepository` against it, and make the audit log an insert-only table written by triggers.
+
+## Plans and feature locks (Basic / Pro / Advanced)
+
+Stored plan ids are unchanged (`starter`, `growth`, `enterprise`); only labels changed. The trial behaves as Pro.
+The single source of truth is `src/tenancy/plans.js`; per-school operator overrides still win.
+
+| Feature | Basic | Pro | Advanced |
+| --- | :-: | :-: | :-: |
+| Simple billing (bills, paid/unpaid) | ✓ | ✓ | ✓ |
+| Invoices (numbered, printable, parent view) | – | ✓ | ✓ |
+| e-Invoice for LHDN MyInvois (sandbox mock; see `EINVOICE_NOTES.md`) | – | – | ✓ |
+| Report card generator | – | ✓ | ✓ |
+| Timetable auto-generator (manual timetable on all plans) | – | – | ✓ |
+| Staff payroll (EPF, SOCSO, EIS, PCB, payslips) | – | – | ✓ |
+| Activities, clubs & trips | – | ✓ | ✓ |
+
+Payroll rates are editable estimates — verify against KWSP, PERKESO and LHDN before paying staff.

@@ -4,6 +4,7 @@ import { PlanBadge, StatusBadge } from "../../components/ui/PlanBadge";
 import { fmtDate, todayISO } from "../../lib/dates";
 import { addDays } from "../../tenancy/dates";
 import { PLANS } from "../../tenancy/plans";
+import { isNativeApp } from "../../platform/native";
 import { useTenant } from "../../tenancy/TenantContext";
 import { PlanPicker } from "./PlanPicker";
 
@@ -70,7 +71,7 @@ export function SubscriptionPage() {
         <PlanPicker school={school} usage={usage} onChoose={actions.renew} />
       </Card>
 
-      {school.demo && <DemoTools school={school} patch={actions.patch} />}
+      {school.demo && !isNativeApp() && <DemoTools school={school} patch={actions.patch} />}
     </>
   );
 }

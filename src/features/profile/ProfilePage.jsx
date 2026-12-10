@@ -3,13 +3,15 @@ import { AlertCircle, ArrowLeft, Check, CheckCircle2, Eye, EyeOff, Lock, LockKey
 import { Card } from "../../components/ui/Card";
 import { ROLE_META } from "../../config/roles";
 import { useT } from "../../i18n/LangContext";
+import { LEGAL } from "../../config/legal";
+import { removeAccount } from "../../domain/accounts";
 import { hashPassword } from "../../lib/crypto";
 
 /* Self-service profile for every role: view/edit personal details and change
    the password. Password changes require the current password, enforce a
    minimum strength, and are applied by re-hashing — the stored value is never
    shown or compared in plain text. */
-export function ProfilePage({ user, data, persist, onBack, onProfileSaved }) {
+export function ProfilePage({ user, data, persist, onBack, onProfileSaved, onAccountDeleted }) {
   const { t } = useT();
   const isParent = user.role === "parent";
   const canEditContact = user.role === "teacher" || user.role === "parent" || user.role === "admin" || user.role === "manager";
@@ -28,6 +30,20 @@ export function ProfilePage({ user, data, persist, onBack, onProfileSaved }) {
   const [pwMsg, setPwMsg] = useState("");
   const [pwErr, setPwErr] = useState("");
   const [savingPw, setSavingPw] = useState(false);
+
+  const [del, setDel] = useState({ open: false, password: "", err: "", busy: false });
+  const deleteAccount = async () => {
+    setDel((d) => ({ ...d, err: "", busy: true }));
+    try {
+      if ((await hashPassword(del.password)) !== user.passwordHash) { setDel((d) => ({ ...d, busy: false, err: t("profile.delete.wrong") })); return; }
+      const res = removeAccount(data, user.id);
+      if (res.error) { setDel((d) => ({ ...d, busy: false, err: res.error === "lastManager" ? t("profile.delete.lastManager") : t("profile.delete.failed") })); return; }
+      await persist(res.data);
+      onAccountDeleted && onAccountDeleted();
+    } catch {
+      setDel((d) => ({ ...d, busy: false, err: t("profile.delete.failed") }));
+    }
+  };
 
   const roleLabel = isParent ? t("role.parent") : (ROLE_META[user.role]?.label || user.role);
 
@@ -176,6 +192,28 @@ export function ProfilePage({ user, data, persist, onBack, onProfileSaved }) {
             <ShieldCheck size={15} /> {t("profile.updatePassword")}
           </button>
         </div>
+      </Card>
+
+      <Card title={t("profile.delete.title")} eyebrow={t("profile.delete.eyebrow")}>
+        <p className="sm-subtle" style={{ marginTop: 0 }}>{t("profile.delete.body")}</p>
+        {del.open ? (
+          <>
+            <label className="sm-field" style={{ maxWidth: 360 }}>
+              <span>{t("profile.currentPassword")}</span>
+              <div className="sm-input-icon"><Lock size={15} /><input type="password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value })} autoComplete="current-password" /></div>
+            </label>
+            {del.err && <div className="sm-auth-error" style={{ marginTop: 10 }}><AlertCircle size={14} /> {del.err}</div>}
+            <div className="sm-modal-actions" style={{ justifyContent: "flex-start" }}>
+              <button className="sm-btn sm-btn-danger" type="button" onClick={deleteAccount} disabled={del.busy || !del.password}>{t("profile.delete.confirm")}</button>
+              <button className="sm-btn-ghost" type="button" onClick={() => setDel({ open: false, password: "", err: "", busy: false })} disabled={del.busy}>{t("profile.delete.cancel")}</button>
+            </div>
+          </>
+        ) : (
+          <button className="sm-btn-ghost sm-btn-danger-ghost" type="button" onClick={() => setDel({ ...del, open: true })}>{t("profile.delete.button")}</button>
+        )}
+        <p className="sm-subtle" style={{ fontSize: 12, marginTop: 12 }}>
+          <a href={LEGAL.privacyUrl} target="_blank" rel="noopener noreferrer">{t("profile.privacy")}</a>
+        </p>
       </Card>
     </>
   );

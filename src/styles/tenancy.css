@@ -172,3 +172,14 @@
 .sm-op-stack .sm-field, .sm-op-stack .sm-modal-grid > * { min-width: 0; }
 .sm-op-stack input, .sm-op-stack select, .sm-op-stack textarea { max-width: 100%; min-width: 0; }
 .sm-op-stack .sm-form-row > * { max-width: 100%; }
+
+/* Store-app polish: safe areas (notch / home indicator), danger buttons, legal links */
+.sm-btn-danger { background: var(--tone-bad); border-color: var(--tone-bad); }
+.sm-btn-danger-ghost { color: var(--tone-bad); border-color: #E7BFB6; }
+.sm-legal-links { display: flex; gap: 14px; justify-content: center; margin-top: 14px; font-size: 12px; }
+.sm-legal-links a { color: var(--ink-soft); }
+html.sm-native body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+html.sm-native input, html.sm-native textarea { -webkit-user-select: text; user-select: text; }
+.sm-topbar { padding-top: max(14px, env(safe-area-inset-top)); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+.sm-login, .sm-gate, .sm-main { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+@media (max-width: 640px) { input, select, textarea { font-size: 16px; } } /* stops iOS zoom-on-focus */

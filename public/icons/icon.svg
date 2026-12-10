@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#1F3B4D"/>
+  <circle cx="512" cy="470" r="250" fill="#C79A3E"/>
+  <path d="M262 640 Q512 520 762 640 L762 700 Q512 580 262 700 Z" fill="#EFF1ED"/>
+  <text x="512" y="905" text-anchor="middle" font-family="Georgia, serif" font-size="150" font-weight="700" fill="#EFF1ED">SKYschool</text>
+</svg>

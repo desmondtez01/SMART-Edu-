@@ -1,0 +1,12 @@
+{
+  "appId": "com.skyschool.app",
+  "appName": "SKYschool",
+  "webDir": "dist",
+  "backgroundColor": "#EFF1ED",
+  "ios": { "contentInset": "always", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#EFF1ED", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#FFFFFF" }
+  }
+}
