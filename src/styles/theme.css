@@ -796,3 +796,121 @@
 
 /* Keep section navigation reachable while scrolling long lists and tables. */
 .sm-tabs { position: sticky; top: 0; z-index: 20; }
+
+/* ---------- Layout hardening: containment, form sizing and checkbox alignment ---------- */
+
+/* The global "input { flex:1; min-width:120px; padding… }" rule was also stretching checkboxes and radios
+   (some were 800px wide). They are now fixed-size, never shrink, and sit on the label's text line. */
+.sm-root input[type="checkbox"], .sm-root input[type="radio"] {
+  flex: none; width: 16px; height: 16px; min-width: 0; padding: 0; margin: 0;
+  border-radius: 4px; accent-color: var(--navy); cursor: pointer;
+}
+.sm-root input[type="radio"] { border-radius: 50%; }
+/* Box is centred on the first line of text (13px × 1.4 line-height ≈ 18px) so wrapped labels stay tidy. */
+.sm-root label > input[type="checkbox"], .sm-root label > input[type="radio"] { margin-top: 1px; }
+.sm-root input[type="checkbox"]:disabled, .sm-root input[type="radio"]:disabled { cursor: not-allowed; }
+.sm-root label:has(> input[type="checkbox"]), .sm-root label:has(> input[type="radio"]),
+.sm-check, .sm-check-item {
+  display: flex; align-items: flex-start; gap: 8px; max-width: 100%; min-width: 0;
+  font-size: 13px; line-height: 1.4; color: var(--ink); cursor: pointer;
+}
+.sm-check { display: inline-flex; }
+.sm-root label:has(> input[type="checkbox"]:disabled) { cursor: not-allowed; }
+/* Multi-line rows (title + description) align the box to the first line instead. */
+.sm-check-item > div, .sm-check > span { min-width: 0; overflow-wrap: break-word; }
+.sm-check-grid { grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr)); }
+.sm-check-grid .sm-check-item { white-space: normal; }
+.sm-check-list .sm-check-item { flex-wrap: wrap; }
+.sm-check-list { gap: 8px; }
+
+/* Grids and labelled fields may shrink below their content width instead of pushing past the container. */
+.sm-modal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sm-modal-grid > *, .sm-form-row > *, .sm-filter-row > * { min-width: 0; }
+.sm-field { min-width: 0; }
+.sm-field > input, .sm-field > select, .sm-field > textarea,
+.sm-field > .sm-input-icon, .sm-field > .sm-combo { width: 100%; min-width: 0; flex: none; }
+.sm-field > textarea { resize: vertical; }
+.sm-input-icon { min-width: 0; width: 100%; }
+.sm-root .sm-input-icon > input { min-width: 0; width: 100%; }
+.sm-input-icon > svg { flex: none; }
+.sm-root textarea { width: 100%; min-width: 0; }
+.sm-field-hint, .sm-field-error { overflow-wrap: break-word; }
+
+/* Modals: stay inside the screen, scroll inside themselves, never wider than the viewport. */
+.sm-modal { max-width: min(620px, 100%); max-height: none; min-width: 0; overflow-wrap: break-word; }
+.sm-modal pre, .sm-modal code { max-width: 100%; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+.sm-modal-head { gap: 12px; }
+.sm-modal-head h3 { min-width: 0; overflow-wrap: break-word; }
+.sm-modal-actions { align-items: center; flex-wrap: wrap; }
+.sm-modal-actions > .sm-subtle, .sm-modal-actions > .sm-saved-flash { margin-right: auto; }
+.sm-modal-overlay { overscroll-behavior: contain; }
+
+/* Cards, headers, buttons and rows */
+.sm-card-head { flex-wrap: wrap; gap: 10px 14px; }
+.sm-btn, .sm-btn-ghost { justify-content: center; }
+.sm-btn-ghost { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sm-btn-block { width: 100%; }
+.sm-row-actions { align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.sm-table td, .sm-table th { vertical-align: middle; }
+.sm-table td { overflow-wrap: break-word; }
+.sm-table td.sm-mono { white-space: nowrap; }
+.sm-table .sm-btn, .sm-table .sm-btn-ghost { padding: 5px 10px; font-size: 12.5px; }
+.sm-table input, .sm-table select { min-width: 0; max-width: 100%; }
+/* Wide tables scroll inside their card at every width, not just on phones. */
+.sm-card, .sm-main { max-width: 100%; }
+.sm-card { overflow-wrap: break-word; }
+.sm-card > .sm-table, .sm-card .sm-table { max-width: 100%; }
+.sm-table-wrap { overflow-x: auto; max-width: 100%; }
+.sm-inline-controls { align-items: center; }
+.sm-inline-controls > input, .sm-inline-controls > select { flex: 1 1 140px; }
+.sm-inline-controls > .sm-btn, .sm-inline-controls > .sm-btn-ghost { flex: none; }
+.sm-form-row { gap: 10px; }
+.sm-form-row > input, .sm-form-row > select { flex: 1 1 160px; }
+.sm-filter-field select { min-width: min(160px, 100%); }
+.sm-roster-toolbar select { min-width: min(240px, 100%); }
+img, canvas { max-width: 100%; }
+.sm-auth-error { overflow-wrap: anywhere; display: flex; align-items: flex-start; gap: 6px; }
+.sm-auth-error > svg { flex: none; margin-top: 2px; }
+
+/* The Register form and Login are wider than the 340px sign-in card. */
+.sm-login-wide .sm-auth-card { max-width: none; width: 100%; }
+.sm-login { max-width: 100%; min-width: 0; }
+.sm-sign-panel input[type="password"] { flex: 1 1 200px; }
+.sm-sign-panel { overflow-wrap: anywhere; }
+
+/* Top bar, tabs */
+.sm-topbar { gap: 10px; }
+.sm-tabs { overflow-x: auto; scrollbar-width: thin; }
+.sm-tab { flex: none; white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .sm-modal-grid { grid-template-columns: minmax(0, 1fr); }
+  .sm-modal-overlay { padding: 16px 10px; }
+  .sm-modal-actions > button { flex: 1 1 auto; }
+  .sm-modal-head h3 { font-size: 16px; }
+  .sm-card-head { align-items: flex-start; }
+  .sm-cred-box { flex-wrap: wrap; gap: 10px 18px; }
+  .sm-inline-controls > input, .sm-inline-controls > select { flex-basis: 100%; }
+}
+
+/* Icon inputs: the wrapper draws the border; the inner <input> must stay bare (the global input rule would
+   otherwise add a second border, background and padding inside it). */
+.sm-root .sm-input-icon > input {
+  border: none; background: transparent; padding: 9px 0; border-radius: 0; flex: 1; outline: none; box-shadow: none;
+}
+.sm-root .sm-input-icon > input:focus { outline: none; }
+/* Full-height background on short screens (login, register, loading). */
+html, body, #root { min-height: 100%; }
+.sm-root { min-height: 100vh; min-height: 100dvh; }
+html, body { margin: 0; }
+
+/* Action cells stay real table cells (a flex <td> breaks the row's bottom border). */
+td.sm-row-actions { display: table-cell; text-align: right; white-space: nowrap; }
+td.sm-row-actions > * { vertical-align: middle; margin-left: 4px; }
+.sm-access-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px 16px; }
+.sm-auth-card > .sm-link-btn { align-self: flex-start; }
+
+/* Tables scroll inside their card on tablets as well as phones, instead of widening the page. */
+@media (max-width: 1024px) {
+  .sm-table, .sm-tt-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}

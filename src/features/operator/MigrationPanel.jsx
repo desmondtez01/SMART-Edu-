@@ -198,7 +198,7 @@ export function MigrationPanel({ registry, logAction }) {
             </select>
           </label>
         </div>
-        <label className="sm-check" style={{ marginTop: 12, display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+        <label className="sm-check" style={{ marginTop: 12 }}>
           <input type="checkbox" checked={imp.remap} onChange={(e) => setI({ remap: e.target.checked })} />
           Re-assign records to the target school (migrate between schools)
         </label>
