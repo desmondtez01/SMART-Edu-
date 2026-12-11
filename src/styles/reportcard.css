@@ -1,0 +1,81 @@
+/* Student report card — banner header, details grid, term table, remarks, signatures.
+   Mirrors a classic "home school" report layout; prints on A4 or Letter. */
+
+.sm-portal { background: none; min-height: 0; }
+.rc {
+  --rc-dark: #0F5A5E; --rc-mid: #8CC7C8; --rc-light: #E6F1F2; --rc-ink: #17313A;
+  padding: 0 !important; overflow: hidden; border-radius: 6px !important; color: var(--rc-ink);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 11.5px; line-height: 1.4;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.rc, .rc * { box-sizing: border-box; min-width: 0; }
+.rc-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--rc-dark); color: #fff; padding: 20px 26px; }
+.rc-banner h1 { font-family: 'IBM Plex Sans', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: .06em; text-transform: uppercase; overflow-wrap: anywhere; }
+.rc-banner p { margin: 4px 0 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.rc-crest { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--rc-light); color: var(--rc-dark); display: grid; place-items: center; }
+.rc-meta, .rc-remarks { display: grid; gap: 8px 22px; padding: 16px 26px; }
+.rc-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rc-remarks { grid-template-columns: minmax(0, 1fr); }
+.rc-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 10px; }
+.rc-label { font-weight: 700; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--rc-dark); }
+.rc-value { background: var(--rc-light); padding: 5px 10px; min-height: 26px; display: flex; align-items: center; overflow-wrap: anywhere; font-weight: 500; }
+.rc-multi { min-height: 54px; align-items: flex-start; white-space: pre-wrap; }
+.rc-band { height: 14px; background: var(--rc-mid); }
+.rc-table { width: 100%; border-collapse: collapse; margin: 0; }
+.rc-table thead { display: table-header-group; }
+.rc-table th { background: var(--rc-light); color: var(--rc-dark); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--rc-mid); }
+.rc-table td { padding: 6px 10px; border-bottom: 1px solid #D5E5E6; vertical-align: middle; }
+.rc-table tr { break-inside: avoid; page-break-inside: avoid; }
+.rc-table tbody tr:nth-child(even) td { background: #F5FAFA; }
+.rc-subject { width: 30%; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 10.5px; }
+.rc-c { text-align: center !important; width: 11%; }
+.rc-c strong { display: block; font-size: 13px; color: var(--rc-dark); }
+.rc-pct { display: block; font-size: 9px; color: #5B7A80; }
+th.is-on, td.is-on { background: #CFE7E8 !important; }
+.rc-feedback { font-size: 10px; color: #35545B; }
+.rc-na { color: #A9BDC0; }
+.rc-empty { text-align: center; padding: 24px 10px !important; color: #5B7A80; }
+.rc-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 14px 26px; background: var(--rc-light); }
+.rc-summary > div { display: flex; flex-direction: column; gap: 3px; background: #fff; padding: 8px 12px; border-top: 3px solid var(--rc-dark); }
+.rc-summary strong { font-size: 18px; font-family: 'IBM Plex Mono', monospace; color: var(--rc-dark); }
+.rc-badge { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--rc-dark); color: #fff !important; font-size: 15px !important; }
+.rc-lower { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 14px solid var(--rc-mid); break-inside: avoid; page-break-inside: avoid; }
+.rc-panel { padding: 12px 26px 14px; }
+.rc-panel + .rc-panel { border-left: 1px solid #C5DCDD; }
+.rc-panel h4 { margin: 0 0 8px; padding: 5px 0; font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--rc-dark); border-bottom: 2px solid var(--rc-mid); }
+.rc-panel dl { margin: 0; display: grid; gap: 4px; }
+.rc-panel dl > div { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; }
+.rc-panel dt { text-transform: uppercase; letter-spacing: .03em; }
+.rc-panel dd { margin: 0; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+.rc-signs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; padding: 22px 26px 8px; text-align: center; font-size: 10px; color: #35545B; break-inside: avoid; page-break-inside: avoid; }
+.rc-foot { margin: 0; padding: 10px 26px 16px; font-size: 9px; color: #5B7A80; text-align: center; }
+.rc-paper { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-size: 12.5px; color: #fff; }
+.rc-paper select { flex: none; min-width: 0; padding: 5px 8px; }
+.rc-editor { background: var(--paper-raised); }
+
+@media (max-width: 640px) {
+  .rc-meta, .rc-lower { grid-template-columns: minmax(0, 1fr); }
+  .rc-panel + .rc-panel { border-left: none; border-top: 1px solid #C5DCDD; }
+  .rc-row { grid-template-columns: 96px minmax(0, 1fr); }
+  .rc-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rc-signs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rc-banner { padding: 16px; } .rc-banner h1 { font-size: 20px; }
+  .rc-meta, .rc-remarks, .rc-summary, .rc-panel, .rc-signs { padding-left: 16px; padding-right: 16px; }
+  .rc-table { display: block; overflow-x: auto; }
+}
+
+@media print {
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  body.sm-printing-doc > #root { display: none !important; }
+  body.sm-printing-doc .sm-portal, body.sm-printing-doc .sm-report-overlay { position: static !important; display: block !important; background: none !important; padding: 0 !important; overflow: visible !important; min-height: 0 !important; }
+  body.sm-printing-doc .sm-report-shell { max-width: none !important; width: 100% !important; }
+  body.sm-printing-doc .sm-report-actions, body.sm-printing-doc .sm-sign-panel, body.sm-printing-doc .rc-editor { display: none !important; }
+  body.sm-printing-doc .sm-report { position: static !important; width: 100% !important; box-shadow: none !important; border-radius: 0 !important; }
+  .rc { border: 1px solid var(--rc-dark); }
+  .rc-table th, .rc-table td, .rc-banner, .rc-band, .rc-value, .rc-summary, .rc-summary > div, .rc-badge, .rc-crest, .rc-lower { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rc-signs, .rc-lower, .rc-summary, .rc-remarks, .rc-meta { break-inside: avoid; page-break-inside: avoid; }
+  .rc-table { font-size: 10.5px; }
+}
+
+.sm-report-actions { flex-wrap: wrap; align-items: center; }
+.sm-report-actions .rc-paper { color: #fff; }

@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import "./styles/theme.css";
 import "./styles/tenancy.css";
+import "./styles/reportcard.css";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { bootstrapNative } from "./platform/bootstrap";

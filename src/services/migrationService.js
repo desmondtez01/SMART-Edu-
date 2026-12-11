@@ -11,7 +11,7 @@ import { withTenant } from "../tenancy/tenantData";
 export const COLLECTIONS = [
   "users", "classes", "students", "attendance", "grades", "assessments", "announcements",
   "conversations", "messages", "bills", "timetable", "activities", "activityEnrollments",
-  "staff", "changeRequests", "auditLog", "settings", "payrollEmployees", "payrollRuns", "signatures",
+  "staff", "changeRequests", "auditLog", "settings", "payrollEmployees", "payrollRuns", "signatures", "reportRemarks",
 ];
 const ROLES = ["manager", "admin", "teacher", "parent"];
 export const EXPORT_FORMAT = "skyschool-export";
