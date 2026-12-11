@@ -141,11 +141,13 @@ export function ManagerAdminsView({ data, persist }) {
     {teachers.length > 0 && (
       <Card title="Teacher access" eyebrow="Manager · Subscription page">
         <p className="sm-subtle" style={{ marginTop: -4 }}>Only you see the Subscription page by default. Tick a teacher to let them view it (they can't change the plan).</p>
-        {teachers.map((t) => (
-          <label key={t.id} className="sm-check" style={{ display: "flex", padding: "4px 0" }}>
-            <input type="checkbox" checked={!!t.access?.grants?.includes("subscription")} onChange={() => toggleSub(t)} /> {t.name}
-          </label>
-        ))}
+        <div className="sm-access-list">
+          {teachers.map((t) => (
+            <label key={t.id} className="sm-check">
+              <input type="checkbox" checked={!!t.access?.grants?.includes("subscription")} onChange={() => toggleSub(t)} /> {t.name}
+            </label>
+          ))}
+        </div>
       </Card>
     )}
     </>
