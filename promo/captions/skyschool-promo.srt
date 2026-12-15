@@ -1,0 +1,43 @@
+1
+00:00:00,300 --> 00:00:05,800
+Fees in one spreadsheet. Timetables in another. Parents chasing you on WhatsApp.
+
+2
+00:00:06,800 --> 00:00:10,900
+Every center gets a private workspace — no public directory.
+
+3
+00:00:11,100 --> 00:00:15,200
+Sign in with your School ID — one center, one workspace.
+
+4
+00:00:15,800 --> 00:00:23,100
+Register once, get one Manager account, then invite your team and add parents and students.
+
+5
+00:00:23,800 --> 00:00:30,700
+Build a clash-free timetable with the guided generator — and see conflicts the moment they happen.
+
+6
+00:00:31,300 --> 00:00:34,000
+Billing starts with search, not scrolling.
+
+7
+00:00:34,200 --> 00:00:37,400
+Set a fee plan once — invoices issue automatically.
+
+8
+00:00:37,600 --> 00:00:40,000
+Discounts carry a recorded reason.
+
+9
+00:00:40,200 --> 00:00:42,800
+e-Invoice settings stay locked without Manager approval.
+
+10
+00:00:43,300 --> 00:00:48,600
+Then turn grades into polished report cards, ready to save as PDF.
+
+11
+00:00:49,300 --> 00:00:54,600
+SKYschool — one platform for every center. Start your free 14-day trial.

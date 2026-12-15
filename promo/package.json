@@ -1,0 +1,22 @@
+{
+  "name": "skyschool-promo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Remotion promo video for SKYschool. Self-contained: does not affect the main app build.",
+  "scripts": {
+    "preview": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx SkySchoolPromo out/skyschool-promo.mp4",
+    "still": "remotion still src/index.jsx SkySchoolPromo out/poster.png --frame=1000",
+    "srt": "node scripts/make-srt.mjs",
+    "capture": "node capture/capture.cjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}
