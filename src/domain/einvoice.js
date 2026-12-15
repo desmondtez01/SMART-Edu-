@@ -165,3 +165,43 @@ export const EINVOICE_STATUS_TONE = { Submitted: "info", Valid: "ok", Invalid: "
 export function canCancel(einvoice, now = Date.now()) {
   return einvoice?.status === "Valid" && now - new Date(einvoice.validatedAt).getTime() <= 72 * 3600 * 1000;
 }
+
+/* ---------- settings lock ----------
+   The supplier profile is saved once, then locked. Changing it again needs a Manager: an Administrator raises an
+   "einvoice" change request; approving it opens ONE edit window, and saving re-locks. A Manager can also unlock directly.
+   Browser-side rule — server enforcement comes with the backend stage. */
+export const getEinvoiceRecord = (data) => (data.settings || []).find((s) => s.id === SETTINGS_EINVOICE_ID) || null;
+
+export function einvoiceLock(data) {
+  const rec = getEinvoiceRecord(data);
+  const pending = (data.changeRequests || []).find((r) => r.type === "einvoice" && r.status === "pending") || null;
+  return { configured: !!rec, locked: !!rec && !rec.unlock, unlock: rec?.unlock || null, rec, pending };
+}
+
+const writeRecord = (data, rec) => ({ ...data, settings: [...(data.settings || []).filter((s) => s.id !== SETTINGS_EINVOICE_ID), rec] });
+
+/** First save, or a save inside an approved edit window. Locks again afterwards. */
+export function saveEinvoiceProfile(data, draft, user) {
+  const lock = einvoiceLock(data);
+  if (lock.configured && lock.locked) return { error: "e-Invoice settings are locked. A Manager must approve a change first." };
+  const now = new Date().toISOString();
+  const rec = {
+    id: SETTINGS_EINVOICE_ID,
+    profile: { ...draft, taxRate: Number(draft.taxRate) || 0 },
+    lockedAt: now, lockedBy: user.id, lockedByName: user.name,
+    version: (lock.rec?.version || 0) + 1,
+  };
+  return { data: writeRecord(data, rec) };
+}
+
+export function grantUnlock(data, { requestId = null, manager, direct = false }) {
+  const rec = getEinvoiceRecord(data);
+  if (!rec) return data;
+  return writeRecord(data, { ...rec, unlock: { requestId, direct, approvedBy: manager.id, approvedByName: manager.name, approvedAt: new Date().toISOString() } });
+}
+export function relockEinvoice(data) {
+  const rec = getEinvoiceRecord(data);
+  if (!rec?.unlock) return data;
+  const { unlock, ...rest } = rec; // eslint-disable-line no-unused-vars
+  return writeRecord(data, rest);
+}

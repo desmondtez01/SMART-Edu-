@@ -1,3 +1,5 @@
+import { grantUnlock } from "./einvoice";
+
 // Which top-level collections we track, and how to describe an item in words.
 /* ---------------- Change requests ----------------
    A student's guardian links and class placement are the two things an
@@ -15,6 +17,12 @@ export const CHANGE_TYPES = {
     label: "Class change",
     short: "Class",
     why: "Moving a student between classes affects their timetable and teachers, so a manager has to approve it.",
+  },
+  einvoice: {
+    label: "e-Invoice settings change",
+    short: "e-Invoice",
+    system: true,
+    why: "e-Invoice registration and tax details are locked after the first save, so a manager has to approve any change.",
   },
   academicYear: {
     label: "New academic year",
@@ -35,6 +43,7 @@ export function describeChange(data, req) {
   const names = (ids) =>
     (ids || []).map((id) => data.users.find((u) => u.id === id)?.name).filter(Boolean).join(", ") || "None";
   const className = (id) => data.classes.find((c) => c.id === id)?.name || "Unassigned";
+  if (req.type === "einvoice") return { from: "Locked", to: "Unlock for one edit" };
   if (req.type === "guardian") return { from: names(req.fromValue), to: names(req.toValue) };
   if (req.type === "academicYear") return { from: req.fromValue, to: req.toValue?.academicYear || "New year" };
   return { from: className(req.fromValue), to: className(req.toValue) };
@@ -51,6 +60,9 @@ export const pendingRequestCount = (data) => (data.changeRequests || []).filter(
 export function applyChangeRequest(data, req) {
   if (req.type === "academicYear") {
     return { ...data, academicYear: req.toValue.academicYear, termDates: req.toValue.termDates };
+  }
+  if (req.type === "einvoice") {
+    return grantUnlock(data, { requestId: req.id, manager: { id: req.decidedBy, name: req.decidedByName } });
   }
   if (req.type === "guardian") {
     return {
