@@ -3,6 +3,7 @@ import { FileText, School, X } from "lucide-react";
 import { useTenant } from "../../tenancy/TenantContext";
 import { fmtDate } from "../../lib/dates";
 import { moneyIn } from "../../lib/format";
+import { billLines, computeTotals } from "../../domain/billing";
 import { signatureFor } from "../../domain/signatures";
 import { SignatureLine, SignaturePanel, useFingerprint, useReadGate } from "../signing/SignaturePanel";
 
@@ -10,7 +11,7 @@ import { SignatureLine, SignaturePanel, useFingerprint, useReadGate } from "../s
 export function InvoiceModal({ bill, student, guardian, profile, onClose, data, persist, user }) {
   const { schoolName } = useTenant();
   const docKey = `invoice:${bill.id}`;
-  const fingerprint = useFingerprint({ no: bill.invoiceNo, amount: bill.amount, description: bill.description, student: bill.studentId, due: bill.dueDate });
+  const fingerprint = useFingerprint({ no: bill.invoiceNo, amount: bill.amount, discount: bill.discount || null, lines: bill.lines || null, description: bill.description, student: bill.studentId, due: bill.dueDate });
   const gate = useReadGate();
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -19,6 +20,7 @@ export function InvoiceModal({ bill, student, guardian, profile, onClose, data, 
   }, [onClose]);
   const cur = profile?.currency || "MYR";
   const ei = bill.einvoice;
+  const tot = computeTotals(bill, profile);
   return (
     <div className="sm-report-overlay" onClick={onClose}>
       <div className="sm-report-shell" onClick={(e) => e.stopPropagation()}>
@@ -42,9 +44,13 @@ export function InvoiceModal({ bill, student, guardian, profile, onClose, data, 
           </div>
           <table className="sm-report-table">
             <thead><tr><th>Description</th><th className="c">Amount</th></tr></thead>
-            <tbody><tr><td>{bill.description}</td><td className="c mono">{moneyIn(bill.amount, cur)}</td></tr></tbody>
+            <tbody>
+              {billLines(bill).map((l) => <tr key={l.id}><td>{l.label}</td><td className="c mono">{moneyIn(l.amount, cur)}</td></tr>)}
+              {tot.discount > 0 && <tr><td>Discount{bill.discount?.reason ? ` — ${bill.discount.reason}` : ""}{bill.discount?.type === "percent" ? ` (${bill.discount.value}%)` : ""}</td><td className="c mono">− {moneyIn(tot.discount, cur)}</td></tr>}
+              {tot.tax > 0 && <tr><td>Tax ({tot.rate}%)</td><td className="c mono">{moneyIn(tot.tax, cur)}</td></tr>}
+            </tbody>
           </table>
-          <div className="sm-report-overall"><span>Total due</span><strong>{moneyIn(bill.amount, cur)}</strong></div>
+          <div className="sm-report-overall"><span>Total due</span><strong>{moneyIn(tot.total, cur)}</strong></div>
           <div className="sm-report-signs" style={{ gridTemplateColumns: "1fr", maxWidth: 260, marginTop: 30 }}>
             <SignatureLine sig={signatureFor(data || {}, docKey, "issuer")} fingerprint={fingerprint} label="Issued by" />
           </div>

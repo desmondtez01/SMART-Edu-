@@ -35,7 +35,7 @@ export function ManagerApprovals({ data, persist, user }) {
     });
 
     if (status === "approved") {
-      const applied = applyChangeRequest(data, req);
+      const applied = applyChangeRequest(data, { ...req, decidedBy: user.id, decidedByName: user.name });
       if (applied === null) {
         setErr("That class is now full — it filled up while this request was waiting. Reject it and ask for a different class.");
         return;
@@ -59,7 +59,7 @@ export function ManagerApprovals({ data, persist, user }) {
         <div className="sm-approval-head">
           <div>
             <span className="sm-tag">{meta.short}</span>{" "}
-            <strong>{req.type === "academicYear" ? "System-wide" : (student?.name || "Unknown student")}</strong>
+            <strong>{meta.system ? (req.type === "einvoice" ? "e-Invoice settings" : "System-wide") : (student?.name || "Unknown student")}</strong>
           </div>
           <span className="sm-status-dot" style={{ "--chip": statusMeta.color }}>
             <CircleDot size={10} /> {statusMeta.label}
@@ -102,7 +102,7 @@ export function ManagerApprovals({ data, persist, user }) {
     <>
       <Card title="Awaiting your approval" eyebrow={`Manager · ${pending.length} pending`}>
         <p className="sm-subtle" style={{ marginTop: -6, marginBottom: 12 }}>
-          Guardian links and class placements can only be changed with your approval. Administrators raise the request and give a reason; approving it applies the change immediately and records it in the log.
+          Guardian links, class placements and e-Invoice settings can only be changed with your approval. Administrators raise the request and give a reason; approving it applies the change immediately and records it in the log.
         </p>
         {err && <div className="sm-auth-error" style={{ marginBottom: 12 }}><AlertCircle size={14} /> {err}</div>}
         {pending.length === 0 ? (

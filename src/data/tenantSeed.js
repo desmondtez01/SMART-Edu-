@@ -59,6 +59,7 @@ export function buildEmptyTenantData(school, owner) {
     conversations: [],
     messages: [],
     bills: [],
+    feePlans: [],
     timetable: [],
     activities: [],
     activityEnrollments: [],

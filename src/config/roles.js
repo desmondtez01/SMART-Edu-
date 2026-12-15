@@ -15,6 +15,7 @@ export const TABS_BY_ROLE = {
     { id: "parents", label: "Parents", icon: KeyRound },
     { id: "teachers", label: "Teachers", icon: UserCircle2 },
     { id: "classes", label: "Classes", icon: BookOpen },
+    { id: "billing", label: "Billing", icon: Wallet },
     { id: "staff", label: "Staff", icon: Users },
     { id: "admins", label: "Admins", icon: UserCog },
     { id: "payroll", label: "Payroll", icon: Banknote },

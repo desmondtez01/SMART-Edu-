@@ -31,6 +31,7 @@ import { TenantProvider } from "./tenancy/TenantContext";
 import { TenantView } from "./tenancy/TenantView";
 import { hasFeature, renewPatch } from "./tenancy/subscription";
 import { syncPayrollEmployees } from "./domain/payrollSync";
+import { useDueBilling } from "./features/billing/useDueBilling";
 
 /* The operator console is its own chunk — school users never download it. */
 const OperatorConsole = lazy(() => import("./features/operator/OperatorConsole").then((m) => ({ default: m.OperatorConsole })));
@@ -79,6 +80,13 @@ export default function App() {
     (next) => basePersist(school && hasFeature(school, "payroll") ? syncPayrollEmployees(next) : next),
     [basePersist, school]
   );
+
+  // Fee plans: issue due invoices on load / periodically, only against THIS school's own, fully loaded data.
+  useDueBilling({
+    data, persist: auditedPersist, user: currentUser,
+    enabled: !!school && status === "ready" && data?.schoolId === school.schoolId && hasFeature(school, "billing"),
+    issueInvoices: !!school && hasFeature(school, "billingInvoice"),
+  });
 
   // A stored session that points at a school/account that no longer exists is dropped.
   const sessionOrphaned =

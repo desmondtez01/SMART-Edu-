@@ -6,6 +6,7 @@ export const AUDITED_COLLECTIONS = {
   activities: { label: "Activity", name: (x) => x.title },
   activityEnrollments: { label: "Activity sign-up", name: (x) => x.status },
   bills: { label: "Bill", name: (x) => x.description },
+  feePlans: { label: "Fee plan", name: (x) => x.name },
   grades: { label: "Grade", name: (x) => `score ${x.score}` },
   assessments: { label: "Assessment", name: (x) => x.title },
   announcements: { label: "Announcement", name: (x) => x.title },
