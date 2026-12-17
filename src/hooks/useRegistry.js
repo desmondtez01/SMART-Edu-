@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { registryRepository } from "../services/registryRepository";
+import { pollIntervalMs } from "../services/cloud";
 
-const POLL_MS = 3500;
+const POLL_MS = pollIntervalMs();
 
 /* Loads the platform registry (schools + subscription state) and exposes the few writes the
    app needs. Polled like tenant data, so a renewal made in the platform console shows up

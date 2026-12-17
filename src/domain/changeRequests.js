@@ -59,7 +59,8 @@ export const pendingRequestCount = (data) => (data.changeRequests || []).filter(
    the request sat in the queue. */
 export function applyChangeRequest(data, req) {
   if (req.type === "academicYear") {
-    return { ...data, academicYear: req.toValue.academicYear, termDates: req.toValue.termDates };
+    // Release schedules are per academic year, so a new year starts with none (results visible once entered until staff schedule them).
+    return { ...data, academicYear: req.toValue.academicYear, termDates: req.toValue.termDates, reportReleases: [] };
   }
   if (req.type === "einvoice") {
     return grantUnlock(data, { requestId: req.id, manager: { id: req.decidedBy, name: req.decidedByName } });

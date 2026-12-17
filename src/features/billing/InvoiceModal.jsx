@@ -5,7 +5,7 @@ import { fmtDate } from "../../lib/dates";
 import { moneyIn } from "../../lib/format";
 import { billLines, computeTotals } from "../../domain/billing";
 import { signatureFor } from "../../domain/signatures";
-import { SignatureLine, SignaturePanel, useFingerprint, useReadGate } from "../signing/SignaturePanel";
+import { SignatureLine, SignaturePanel, SignatureSummary, useFingerprint, useReadGate } from "../signing/SignaturePanel";
 
 /* Printable invoice (Pro and above). Prints through the shared report print layout. */
 export function InvoiceModal({ bill, student, guardian, profile, onClose, data, persist, user }) {
@@ -60,6 +60,7 @@ export function InvoiceModal({ bill, student, guardian, profile, onClose, data, 
           <p className="sm-report-note sm-report-brand">Issued via SKYschool · {schoolName}</p>
         </div>
         <div ref={gate.endRef} aria-hidden="true" style={{ height: 1 }} />
+        {data && <SignatureSummary data={data} docKey={docKey} fingerprint={fingerprint} slots={[["issuer", "Issued by"]]} />}
         {data && persist && user && (
           <SignaturePanel data={data} persist={persist} user={user} docType="invoice" docKey={docKey} slot="issuer" slotLabel="Issued by" fingerprint={fingerprint} read={gate.read} />
         )}

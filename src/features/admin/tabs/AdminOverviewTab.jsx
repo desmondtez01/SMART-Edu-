@@ -1,11 +1,11 @@
-import { BookOpen, ChevronRight, KeyRound, UserCircle2, Users } from "lucide-react";
+import { BookOpen, ChevronRight, KeyRound, UserCircle2 } from "lucide-react";
 import { Card } from "../../../components/ui/Card";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { audienceLabel } from "../../../domain/announcements";
-import { AttendanceChart } from "../AttendanceChart";
+import { Dashboard } from "../../overview/Dashboard";
 import { fmtDate } from "../../../lib/dates";
 
-export function AdminOverviewTab({ data, setTab }) {
+export function AdminOverviewTab({ data, setTab, user }) {
   const teacherCount = data.users.filter((u) => u.role === "teacher").length;
   const parentCount = data.users.filter((u) => u.role === "parent").length;
 
@@ -20,21 +20,7 @@ export function AdminOverviewTab({ data, setTab }) {
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     .slice(0, 4);
 
-  // Attendance rate over the last 14 recorded days.
-  const att = data.attendance || [];
-  const byDate = {};
-  att.forEach((r) => {
-    const d = (byDate[r.date] = byDate[r.date] || { present: 0, total: 0 });
-    d.total++;
-    if (r.status === "present" || r.status === "late") d.present++;
-  });
-  const series = Object.entries(byDate)
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .slice(-14)
-    .map(([date, v]) => ({ date, pct: v.total ? Math.round((v.present / v.total) * 100) : 0, total: v.total }));
-
   const stats = [
-    { id: "students", label: "Students", eyebrow: "Roster size", value: data.students.length, icon: Users },
     { id: "teachers", label: "Teachers", eyebrow: "Staff", value: teacherCount, icon: UserCircle2 },
     { id: "classes", label: "Classes", eyebrow: "Active", value: data.classes.length, icon: BookOpen },
     { id: "parents", label: "Parents", eyebrow: "Families", value: parentCount, icon: KeyRound },
@@ -42,6 +28,8 @@ export function AdminOverviewTab({ data, setTab }) {
 
   return (
     <>
+      <Dashboard data={data} user={user} setTab={setTab} />
+
       <div className="sm-grid">
         {stats.map((s) => {
           const Icon = s.icon;
@@ -60,14 +48,6 @@ export function AdminOverviewTab({ data, setTab }) {
           );
         })}
       </div>
-
-      <Card title="Attendance rate" eyebrow={`Admin · Last ${series.length} recorded day${series.length === 1 ? "" : "s"}`}>
-        {series.length < 2 ? (
-          <EmptyState text="Not enough attendance recorded yet — the trend appears once teachers have taken the roll on at least two days." />
-        ) : (
-          <AttendanceChart series={series} />
-        )}
-      </Card>
 
       <div className="sm-grid-2">
         <Card

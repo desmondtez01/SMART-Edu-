@@ -4,6 +4,8 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { ASSESSMENT_TERMS, ASSESSMENT_TYPES } from "../../config/academics";
 import { gradeYear, studentYearOptions } from "../../domain/students";
 import { ReportCard } from "./ReportCard";
+import { releaseNotice, releaseState } from "../../domain/reportRelease";
+import { useNow } from "../../hooks/useNow";
 import { LockedButton } from "../subscription/LockedButton";
 import { useTenant } from "../../tenancy/TenantContext";
 
@@ -11,6 +13,7 @@ import { useTenant } from "../../tenancy/TenantContext";
    record, and print a report card. Admins can look but never enter scores. */
 export function AdminGradesView({ data, restrictSubjects, user, persist }) {
   const { hasFeature } = useTenant();
+  const now = useNow();
   const [q, setQ] = useState("");
   const [studentId, setStudentId] = useState("");
   const [yearFilter, setYearFilter] = useState("all");
@@ -142,6 +145,7 @@ export function AdminGradesView({ data, restrictSubjects, user, persist }) {
                     <div className="sm-term-head">
                       <h4>{term}</h4>
                       <div className="sm-inline-controls">
+                        {(() => { const st = releaseState(data, y, term, now); return st.released ? null : <span className="sm-tag" title="Parents can't see this term yet">Not released · {releaseNotice(st).replace("Scheduled for release on ", "opens ")}</span>; })()}
                         <span className="sm-subtle">Average: <strong>{avg}%</strong></span>
                         {hasFeature("reportCards") ? (
                           <button className="sm-btn-ghost" onClick={() => setReportCard({ student, term: `${term} · Year ${y}`, rows })}>

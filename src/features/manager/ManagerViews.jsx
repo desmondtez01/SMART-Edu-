@@ -1,12 +1,13 @@
 import { useDeleteGuard } from "../../components/DeleteGuard";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { Dashboard } from "../overview/Dashboard";
 import { LoadSampleCard } from "./LoadSampleCard";
 import { ManagerAdminsView } from "./ManagerAdminsView";
 import { ManagerStaffView } from "./ManagerStaffView";
 import { todayISO } from "../../lib/dates";
 
-export function ManagerViews({ tab, data, persist }) {
+export function ManagerViews({ tab, data, persist, user, setTab }) {
   const { requestDelete } = useDeleteGuard();
 
   if (tab === "overview") {
@@ -19,6 +20,7 @@ export function ManagerViews({ tab, data, persist }) {
     return (
       <>
       <LoadSampleCard data={data} persist={persist} />
+      <Dashboard data={data} user={user} setTab={setTab} />
       <div className="sm-grid">
         <Card title="Total changes logged" eyebrow="Manager · Audit">
           <div className="sm-big-stat">{log.length}</div>

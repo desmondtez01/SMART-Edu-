@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronRight, FileText, Megaphone, Sparkles, Wallet } from "lucide-react";
+import { CalendarDays, CalendarClock, ChevronRight, FileText, Megaphone, Sparkles, Wallet } from "lucide-react";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { StatusPill } from "../../components/ui/StatusPill";
 import { ASSESSMENT_TERMS, ASSESSMENT_TYPES } from "../../config/academics";
 import { activityMatchesStudent, earliestDate } from "../../domain/activities";
 import { announcementVisibleTo } from "../../domain/announcements";
+import { releaseNotice, releaseState } from "../../domain/reportRelease";
+import { useNow } from "../../hooks/useNow";
 import { gradeYear, studentYear, studentYearOptions } from "../../domain/students";
 import { AnnouncementList } from "../announcements/AnnouncementList";
 import { ReportCard } from "../grades/ReportCard";
@@ -20,6 +22,7 @@ import { useTenant } from "../../tenancy/TenantContext";
 export function ParentViews({ tab, data, user, setTab }) {
   const { t } = useT();
   const { hasFeature } = useTenant();
+  const now = useNow();
   const myKids = data.students.filter((s) => s.parentIds.includes(user.id));
   const [activeKid, setActiveKid] = useState(myKids[0]?.id || "");
   const [profileKid, setProfileKid] = useState(null);
@@ -304,6 +307,16 @@ export function ParentViews({ tab, data, user, setTab }) {
       <Card title={t("grades.title", { name: kid?.name })} eyebrow={t("grades.eyebrow")} right={Filters}>
         {terms.map((term) => {
           const rows = byTerm[term];
+          // Unreleased terms show a notice only — no scores, no report card — until the school's release time.
+          const rel = releaseState(data, selYear ?? gradeYear(data, rows[0].g), term, now);
+          if (!rel.released) {
+            return (
+              <div key={term} className="sm-term-block">
+                <div className="sm-term-head"><h4>{term}</h4></div>
+                <div className="tt-banner" role="status"><CalendarClock size={15} /> {releaseNotice(rel)}</div>
+              </div>
+            );
+          }
           const totalPct = Math.round(rows.reduce((s, r) => s + (r.g.score / r.assessment.max) * 100, 0) / rows.length);
           return (
             <div key={term} className="sm-term-block">

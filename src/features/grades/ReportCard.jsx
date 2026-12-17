@@ -5,7 +5,7 @@ import { useTenant } from "../../tenancy/TenantContext";
 import { GRADE_SCALE, buildReportModel, remarkKey } from "../../domain/reportCard";
 import { signatureFor } from "../../domain/signatures";
 import { fmtDate } from "../../lib/dates";
-import { SignatureLine, SignaturePanel, useFingerprint, useReadGate } from "../signing/SignaturePanel";
+import { SignatureLine, SignaturePanel, SignatureSummary, useFingerprint, useReadGate } from "../signing/SignaturePanel";
 
 const dash = <span className="rc-na">—</span>;
 const orLines = (text) => (text ? text : "");
@@ -27,11 +27,21 @@ export function ReportCard({ data, student, term, rows, onClose, user, persist }
   const { comments: rc0, excellent: rx0, improve: ri0 } = model.remarks;
   useEffect(() => { setDraft({ comments: rc0, excellent: rx0, improve: ri0 }); }, [rc0, rx0, ri0]);
 
-  const docKey = `reportCard:${student.id}:${term}`;
-  const fingerprint = useFingerprint({
-    student: student.id, term, rows: rows.map(({ g, assessment }) => [assessment.id, assessment.title, assessment.max, g.score]),
-    remarks: model.remarks,
-  });
+  /* The signature identity must be the SAME for everyone who opens this card (admin, teacher, parent).
+     It used to be built from the caller's own term label ("Term 1 · Year 7" for staff, "Term 1" for parents) and
+     from the caller's row order, so parents never matched the signature staff had saved. Now both come from the
+     school's data: student + term + academic year, and the student's term results sorted by assessment id. */
+  const docKey = `reportCard:${student.id}:${model.termName}:${model.year ?? ""}`;
+  const resultsForSignature = useMemo(() => {
+    const byId = new Map((data.assessments || []).map((a) => [a.id, a]));
+    return (data.grades || [])
+      .filter((g) => g.studentId === student.id && (model.year == null || g.year === model.year))
+      .map((g) => [byId.get(g.assessmentId), g])
+      .filter(([a]) => a && a.term === model.termName)
+      .map(([a, g]) => [a.id, a.title, a.max, g.score])
+      .sort((x, y) => String(x[0]).localeCompare(String(y[0])));
+  }, [data.assessments, data.grades, student.id, model.year, model.termName]);
+  const fingerprint = useFingerprint({ student: student.id, term: model.termName, year: model.year ?? null, rows: resultsForSignature, remarks: model.remarks });
   const gate = useReadGate();
   const teacherSig = signatureFor(data, docKey, "teacher");
   const headSig = signatureFor(data, docKey, "head");
@@ -146,6 +156,7 @@ export function ReportCard({ data, student, term, rows, onClose, user, persist }
           </div>
 
           <div ref={gate.endRef} aria-hidden="true" style={{ height: 1 }} />
+          <SignatureSummary data={data} docKey={docKey} fingerprint={fingerprint} slots={[["teacher", "Class teacher"], ["head", "Head of school"]]} />
           {staff && (
             <div className="sm-sign-panel rc-editor">
               <strong>Remarks for {student.name} · {model.termName}</strong>

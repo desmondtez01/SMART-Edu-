@@ -110,6 +110,7 @@ export const SEED = {
   conversations: [],
   messages: [],
   feePlans: [],
+  reportReleases: [],
   bills: [
     { id: "b1", studentId: "s1", description: "Term 3 Tuition Fee", amount: 450, dueDate: todayISO(), status: "unpaid", createdDate: todayISO(), paidDate: null },
     { id: "b2", studentId: "s2", description: "School Trip — Science Museum", amount: 35, dueDate: todayISO(), status: "paid", createdDate: todayISO(), paidDate: todayISO() },

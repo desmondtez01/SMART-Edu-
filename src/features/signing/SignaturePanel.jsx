@@ -53,6 +53,30 @@ export function SignatureLine({ sig, fingerprint, label }) {
   );
 }
 
+/* On-screen (never printed) status of every signature slot on a document, for every viewer including parents:
+   who signed, when, in what role, and whether it still matches the document. */
+export function SignatureSummary({ data, docKey, fingerprint, slots }) {
+  return (
+    <div className="sm-sign-panel sm-sign-summary" aria-label="Signature status">
+      <strong><PenLine size={14} /> Signatures</strong>
+      <ul>
+        {slots.map(([slot, label]) => {
+          const sig = signatureFor(data, docKey, slot);
+          const valid = isValidSignature(sig, fingerprint);
+          return (
+            <li key={slot}>
+              <span className="sm-subtle">{label}</span>
+              {valid ? <span className="sm-sign-ok"><CheckCircle2 size={13} /> Signed by <strong>{sig.signerName}</strong> ({sig.signerRole}) · {new Date(sig.signedAt).toLocaleString()}</span>
+                : sig ? <span className="sm-sign-void"><AlertCircle size={13} /> Void — the document changed after {sig.signerName} signed</span>
+                  : <span className="sm-subtle">Awaiting signature</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 /* On-screen (never printed) control to e-sign one slot of a document. Disabled until the document has been read. */
 export function SignaturePanel({ data, persist, user, docType, docKey, slot, slotLabel, fingerprint, read }) {
   const [agree, setAgree] = useState(false);
