@@ -1,5 +1,6 @@
 import { Globe, LogOut } from "lucide-react";
 import { PlanBadge, StatusBadge } from "../ui/PlanBadge";
+import { SyncBadge } from "../ui/SyncBadge";
 import { Wordmark } from "../ui/Wordmark";
 import { ROLE_META } from "../../config/roles";
 import { useT } from "../../i18n/LangContext";
@@ -23,6 +24,7 @@ export function TopBar({ user, onLogout, onOpenProfile }) {
         {user.role !== "parent" && user.role !== "teacher" && (
           <span className="sm-badge-row"><PlanBadge plan={school.plan} /><StatusBadge status={subscription.status} /></span>
         )}
+        {user.role !== "parent" && <SyncBadge />}
       </div>
       <div className="sm-user">
         {isParent && (

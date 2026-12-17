@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { tenantRepository } from "../services/tenantRepository";
 import { withTenant } from "../tenancy/tenantData";
+import { pollIntervalMs } from "../services/cloud";
 
-const POLL_MS = 3500;
+const POLL_MS = pollIntervalMs();
 
 /* Loads ONE school's dataset, keeps it fresh with light polling, and exposes an optimistic
    `persist`. Everything is keyed by School ID:

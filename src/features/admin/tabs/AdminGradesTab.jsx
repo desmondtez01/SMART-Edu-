@@ -11,6 +11,7 @@ import { PendingRequestNote } from "../PendingRequestNote";
 import { AdminGradesView } from "../../grades/AdminGradesView";
 import { AdminScoreModal } from "../../grades/AdminScoreModal";
 import { AssessmentModal } from "../../grades/AssessmentModal";
+import { ReportReleaseCard } from "../../grades/ReportReleaseCard";
 import { TermDatesModal } from "../../grades/TermDatesModal";
 import { fmtDate, todayISO } from "../../../lib/dates";
 import { uid } from "../../../lib/ids";
@@ -260,6 +261,8 @@ export function AdminGradesTab({ data, persist, user }) {
         </table>
         )}
       </Card>
+
+      <ReportReleaseCard data={data} persist={persist} user={user} />
 
       <Card title="Results" eyebrow="Admin · Search by student">
         <AdminGradesView data={data} user={user} persist={persist} />

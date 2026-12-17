@@ -35,7 +35,7 @@ const SHARED_TABS = {
 
 /* Account-management tabs a Manager shares with Admin, so a school that starts with a single
    Manager can add its own teachers, parents, students and classes without waiting for an admin. */
-const MANAGER_USES_ADMIN_TABS = new Set(["students", "parents", "teachers", "classes"]);
+const MANAGER_USES_ADMIN_TABS = new Set(["students", "parents", "teachers", "classes", "grades"]);
 
 /* Role-specific dashboards for every other tab. */
 const ROLE_VIEWS = {

@@ -79,3 +79,10 @@ th.is-on, td.is-on { background: #CFE7E8 !important; }
 
 .sm-report-actions { flex-wrap: wrap; align-items: center; }
 .sm-report-actions .rc-paper { color: #fff; }
+
+/* Signature status list (screen only; .sm-sign-panel is already hidden when printing). */
+.sm-sign-summary ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.sm-sign-summary li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 12.5px; }
+.sm-sign-ok { color: var(--sage); display: inline-flex; gap: 5px; align-items: baseline; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+.sm-sign-void { color: var(--rust); display: inline-flex; gap: 5px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .sm-sign-summary li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }

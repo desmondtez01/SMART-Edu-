@@ -55,6 +55,8 @@ Demo schools share these logins: `priya.nair`/`admin123` (admin), `grace.okoro`/
 
 **Launching on the web / App Store / Google Play: see [`STORE_LAUNCH.md`](STORE_LAUNCH.md)** (Capacitor setup, Supabase schema + RLS, store checklist, and what is still to do).
 
+**Cross-device sync (Supabase):** add your keys and run one SQL script — see [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md). Without keys the app runs in local mode.
+
 **Server-side requirements are in [`LOCAL_AUTH_NOTES.md`](LOCAL_AUTH_NOTES.md)** — everything here is client-side
 and is not a security boundary yet.
 

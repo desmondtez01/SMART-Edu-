@@ -38,3 +38,12 @@
 
 @media (max-width: 900px) { .bl-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bl-search { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .bl-filters { grid-template-columns: minmax(0, 1fr); } .bl-plans li { flex-direction: column; } }
+
+/* Report card release settings */
+.rel-list { display: grid; gap: 8px; }
+.rel-row { display: grid; grid-template-columns: 70px minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rel-row:last-child { border-bottom: 0; }
+.rel-row select, .rel-row input { min-width: 0; width: 100%; flex: none; }
+.rel-state { display: inline-flex; gap: 5px; align-items: center; font-size: 12.5px; white-space: nowrap; }
+.rel-state.is-open { color: var(--sage); } .rel-state.is-closed { color: var(--rust); }
+@media (max-width: 760px) { .rel-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rel-row > strong, .rel-state { grid-column: 1 / -1; } }
